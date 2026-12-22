@@ -17,7 +17,8 @@ set -euo pipefail
 # 配合 set -u 直接报 unbound variable。因此 $var + 中文一律写成 ${var}中文。
 
 PLUGIN="dsh-infinite-gen-n"
-REPO="${GEN4_REPO:-Minglink/dsh-infinite-gen-n}"
+REPO="${GEN4_REPO:-m245seed/dsh-infinite-gen-n}"
+BRANCH="${GEN4_BRANCH:-en}"
 VERSION=""
 PROFILE="desktop"
 DRY_RUN=0
@@ -76,7 +77,7 @@ run_dsh_plugin_add() {
           [ -f "$pbin" ] && bundled_pnpm="$pbin" && break
         done
         if [ -n "$bundled_node" ] && [ -n "$bundled_pnpm" ]; then
-          (cd "$PROFILE_DIR" && "$bundled_node" "$bundled_pnpm" add --force --ignore-workspace-root-check "file:../../plugins/$PLUGIN") || die "pnpm add 失败"
+          (cd "$PROFILE_DIR" && "$bundled_node" "$bundled_pnpm" add --force --ignore-workspace-root-check "file:../../plugins/$PLUGIN") || die "pnpm add failed"
           return 0
         fi
       fi
@@ -104,20 +105,20 @@ run_dsh_plugin_add() {
       fi
     fi
     if [ -n "$pnpm_bin" ]; then
-      (cd "$PROFILE_DIR" && "$pnpm_bin" add --force --ignore-workspace-root-check "file:../../plugins/$PLUGIN") || die "pnpm add 失败"
+      (cd "$PROFILE_DIR" && "$pnpm_bin" add --force --ignore-workspace-root-check "file:../../plugins/$PLUGIN") || die "pnpm add failed"
       return 0
     fi
     if command -v corepack >/dev/null 2>&1; then
       (cd "$PROFILE_DIR" && corepack pnpm add --force --ignore-workspace-root-check "file:../../plugins/$PLUGIN") && return 0
     fi
-    die "desktop profile 需要 pnpm（未检测到 DSH 内置 pnpm，系统 PATH 及常见目录中也无 pnpm）；请安装 pnpm 后重试"
+    die "the desktop profile requires pnpm (no bundled DSH pnpm detected, and no pnpm on PATH or in common install locations); install pnpm and try again"
   fi
   if command -v dsh >/dev/null 2>&1; then
     DSH_HOME="$DSH_HOME" dsh plugin --profile "$PROFILE" add "$plugin_dir"
   elif [ -n "${DSH_NODE_EXECUTABLE:-}" ] && [ -n "${DSH_INSTALL_DIR:-}" ]; then
     DSH_HOME="$DSH_HOME" "$DSH_NODE_EXECUTABLE" "$DSH_INSTALL_DIR/lib/bin.js" plugin --profile "$PROFILE" add "$plugin_dir"
   else
-    die "找不到 dsh 命令；请把 dsh 加入 PATH，或设置 DSH_NODE_EXECUTABLE + DSH_INSTALL_DIR"
+    die "dsh command not found. Add dsh to PATH, or set DSH_NODE_EXECUTABLE + DSH_INSTALL_DIR"
   fi
 }
 
@@ -162,9 +163,9 @@ find_node_bin() {
 
 ensure_profile_bundle() {
   local pj="$PROFILE_DIR/package.json"
-  [ -f "$pj" ] || die "profile package.json 不存在：$pj"
+  [ -f "$pj" ] || die "profile package.json not found: $pj"
   local node_bin=""
-  node_bin="$(find_node_bin)" || die "找不到 node（未检测到 DSH 内置 node，系统 PATH 中也无 node）；请确认已安装 DeepSeek Harness 或 Node.js"
+  node_bin="$(find_node_bin)" || die "node not found (no bundled DSH node detected, and no node on the system PATH); confirm DeepSeek Harness or Node.js is installed"
   "$node_bin" - "$pj" "$PLUGIN" <<'NODE'
 const fs = require('node:fs')
 const file = process.argv[2]
@@ -186,14 +187,14 @@ json_version() {
 
 # ---- 0. 定位 DSH_HOME ----
 DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
-[ -d "$DSH_HOME" ] || die "DSH_HOME 不存在：${DSH_HOME}（是不是还没装 DeepSeek Harness？可用 DSH_HOME=... 指定）"
+[ -d "$DSH_HOME" ] || die "DSH_HOME does not exist: ${DSH_HOME} (is DeepSeek Harness installed? You can set DSH_HOME=...)"
 DSH_HOME="$(cd "$DSH_HOME" && pwd)"
 say "DSH_HOME = $DSH_HOME"
 BACKUP_ROOT="$DSH_HOME/plugin-backups"
 
 # ---- 1. 列回滚点 ----
 if [ "$LIST_BACKUPS" = "1" ]; then
-  [ -d "$BACKUP_ROOT" ] || { warn "还没有回滚点（$BACKUP_ROOT 不存在）"; exit 0; }
+  [ -d "$BACKUP_ROOT" ] || { warn "no backup points yet ($BACKUP_ROOT does not exist)"; exit 0; }
   for d in $(ls -1 "$BACKUP_ROOT" 2>/dev/null | sort -r); do
     pj="$BACKUP_ROOT/$d/plugins/$PLUGIN/package.json"
     v="?"
@@ -205,15 +206,15 @@ fi
 
 # ---- 2. 插件目录与 profile ----
 PROFILE_DIR="$DSH_HOME/profiles/$PROFILE"
-[ -d "$PROFILE_DIR" ] || die "profile 不存在：${PROFILE_DIR}（用 -p 指定，如 desktop）"
+[ -d "$PROFILE_DIR" ] || die "profile not found: ${PROFILE_DIR} (choose one with -p, e.g. desktop)"
 PLUGIN_DIR="$DSH_HOME/plugins/$PLUGIN"
 TARGETS=("$PLUGIN_DIR")
 
 # ---- 3. 回滚 ----
 if [ -n "$RESTORE" ]; then
   BDIR="$BACKUP_ROOT/$RESTORE"
-  [ -d "$BDIR" ] || die "回滚点不存在：${BDIR}（先跑 -l）"
-  say "回滚到 $RESTORE"
+  [ -d "$BDIR" ] || die "backup point not found: ${BDIR} (run -l first)"
+  say "Restoring $RESTORE"
   if [ -d "$BDIR/plugins/$PLUGIN" ]; then
     rm -rf "${TARGETS[0]}"; mkdir -p "${TARGETS[0]}"; cp -R "$BDIR/plugins/$PLUGIN/." "${TARGETS[0]}/"
     ok "plugins -> v$(json_version "${TARGETS[0]}/package.json")"
@@ -229,17 +230,17 @@ fi
 install_from_dir() {
   local src="$1" ver cur t v s rel dest stamp bdir need
   ver="$(json_version "$src/package.json")"
-  [ -n "$ver" ] || die "源目录缺少 package.json：$src"
+  [ -n "$ver" ] || die "source directory is missing package.json: $src"
   local src_sha
   src_sha="$(sha256 "$src/index.js")"
 
   cur=""
   [ -f "${TARGETS[0]}/package.json" ] && cur="$(json_version "${TARGETS[0]}/package.json")"
-  say "安装 v${ver}（当前 ${cur:-未安装}）"
+  say "Installing v${ver} (current ${cur:-not installed})"
   if [ "$cur" = "$ver" ] && [ "$FORCE" = "0" ]; then
     # 仍需检查 profile 是否登记；已登记才安全跳过，否则继续修复 profile。
     if [ -f "$PROFILE_DIR/package.json" ] && grep -q '"dsh-infinite-gen-n"' "$PROFILE_DIR/package.json"; then
-      ok "已是最新 v${ver}，跳过（要强制覆盖加 -N）"; return 0
+      ok "already on the latest v${ver}; skipping (add -N to force overwrite)"; return 0
     fi
   fi
 
@@ -257,10 +258,10 @@ install_from_dir() {
       mkdir -p "$dest"
       cp -R "$t/." "$dest/"
     done
-    [ -d "$bdir" ] && ok "已备份到 plugin-backups/$stamp"
+    [ -d "$bdir" ] && ok "backed up to plugin-backups/$stamp"
   fi
 
-  if [ "$DRY_RUN" = "1" ]; then ok "DRY-RUN：将写入 ${#TARGETS[@]} 处，未落盘"; return 0; fi
+  if [ "$DRY_RUN" = "1" ]; then ok "DRY-RUN: would write ${#TARGETS[@]} location(s); nothing written"; return 0; fi
 
   for t in "${TARGETS[@]}"; do
     rm -rf "$t"; mkdir -p "$t"; cp -R "$src/." "$t/"
@@ -269,34 +270,34 @@ install_from_dir() {
   for t in "${TARGETS[@]}"; do
     v="$(json_version "$t/package.json")"
     s="$(sha256 "$t/index.js")"
-    [ "$v" = "$ver" ] || die "回读失败：$t 版本 v${v}，期望 v$ver"
-    [ -z "$src_sha" ] || [ "$s" = "$src_sha" ] || die "回读失败：$t 的 index.js 哈希不一致"
+    [ "$v" = "$ver" ] || die "read-back failed: $t is v${v}, expected v$ver"
+    [ -z "$src_sha" ] || [ "$s" = "$src_sha" ] || die "read-back failed: index.js hash mismatch in $t"
   done
-  ok "插件目录回读一致（v${ver}）"
+  ok "plugin directory verified (v${ver})"
 
   run_dsh_plugin_add "${TARGETS[0]}"
   ensure_profile_bundle
   local inst_dir="$PROFILE_DIR/node_modules/$PLUGIN"
-  [ -f "$inst_dir/package.json" ] || die "dsh plugin add 后 profile node_modules 中没有 $PLUGIN"
+  [ -f "$inst_dir/package.json" ] || die "after dsh plugin add, profile node_modules does not contain $PLUGIN"
   if [ ! -L "$inst_dir" ]; then
     if [ ! -f "$inst_dir/lib/host-patch/core.js" ] || [ ! -f "$inst_dir/spoof-engine/index.js" ] || [ ! -f "$inst_dir/prompts/N2.md" ] || [ "$(sha256 "${TARGETS[0]}/client.js")" != "$(sha256 "$inst_dir/client.js")" ] || [ "$(sha256 "${TARGETS[0]}/index.js")" != "$(sha256 "$inst_dir/index.js")" ]; then
-      warn "检测到 pnpm 缓存未刷新同版本文件，正在同步最新插件文件到 profile node_modules…"
+      warn "pnpm served a stale cached copy of the same version; syncing the latest plugin files into profile node_modules..."
       rm -rf "$inst_dir"; mkdir -p "$inst_dir"; cp -R "${TARGETS[0]}/." "$inst_dir/"
     fi
   fi
-  [ -f "$inst_dir/lib/host-patch/core.js" ] || die "安装不完整：profile node_modules/$PLUGIN 缺少 lib/host-patch/core.js"
+  [ -f "$inst_dir/lib/host-patch/core.js" ] || die "incomplete install: profile node_modules/$PLUGIN is missing lib/host-patch/core.js"
   for need in prompts/N2.md spoof-engine/index.js knowledge/index.json specialists/roster.json; do
-    [ -f "$inst_dir/$need" ] || die "安装不完整：profile node_modules/$PLUGIN 缺少 $need"
+    [ -f "$inst_dir/$need" ] || die "incomplete install: profile node_modules/$PLUGIN is missing $need"
   done
-  ok "profile 已登记：dsh.profile.bundles + node_modules（含 lib/host-patch 与 prompts，哈希一致）+ pnpm 锁文件"
+  ok "profile registered: dsh.profile.bundles + node_modules (including lib/host-patch and prompts, hashes match) + pnpm lockfile"
   if [ -f "${TARGETS[0]}/lib/host-patch/agents-md.js" ]; then
     local _node=""
     _node="$(find_node_bin 2>/dev/null || true)"
     if [ -n "$_node" ]; then
       if "$_node" "${TARGETS[0]}/lib/host-patch/agents-md.js" sync "$DSH_HOME" >/dev/null 2>&1; then
-        ok "已同步全局指令文件：$DSH_HOME/AGENTS.md"
+        ok "synced the global instruction file: $DSH_HOME/AGENTS.md"
       else
-        warn "同步 AGENTS.md 失败（不影响主安装，点击「一键破甲」会重试）"
+        warn "AGENTS.md sync failed (the main install is unaffected; One-click break in the app will retry)"
       fi
     fi
   fi
@@ -310,7 +311,7 @@ if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
   SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 fi
 if [ -z "$LOCAL_ZIP" ] && [ -z "$VERSION" ] && [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/package.json" ]; then
-  say "从当前目录安装：$SCRIPT_DIR"
+  say "Installing from the current directory: $SCRIPT_DIR"
   install_from_dir "$SCRIPT_DIR"
   exit 0
 fi
@@ -319,38 +320,38 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
 if [ -n "$LOCAL_ZIP" ]; then
-  [ -f "$LOCAL_ZIP" ] || die "zip 不存在：$LOCAL_ZIP"
+  [ -f "$LOCAL_ZIP" ] || die "zip file not found: $LOCAL_ZIP"
   ZIP="$LOCAL_ZIP"
-  say "使用本地包 $ZIP"
+  say "Using local package $ZIP"
 else
   ZIP="$TMP/$PLUGIN-latest.zip"
   if [ -n "$VERSION" ]; then
     ASSET="$PLUGIN-$VERSION.zip"
     URL="https://github.com/$REPO/releases/download/v$VERSION/$ASSET"
-    say "下载 v$VERSION"
-    curl -fL --retry 3 -o "$ZIP" "$URL" || die "下载失败：${URL}（可改用 -f 离线安装）"
+    say "Downloading v$VERSION"
+    curl -fL --retry 3 -o "$ZIP" "$URL" || die "download failed: ${URL} (use -f for an offline install)"
   else
-    URL="https://github.com/$REPO/archive/refs/heads/main.zip"
-    say "从 GitHub 下载最新版：$URL"
-    curl -fL --retry 3 -o "$ZIP" "$URL" || die "下载失败：${URL}（可改用 -f 离线安装）"
+    URL="https://github.com/$REPO/archive/refs/heads/$BRANCH.zip"
+    say "Downloading the latest English build from GitHub: $URL"
+    curl -fL --retry 3 -o "$ZIP" "$URL" || die "download failed: ${URL} (use -f for an offline install)"
   fi
 fi
 
 # ---- 5. 解压 ----
-say "解压"
+say "Extracting"
 mkdir -p "$TMP/x"
 # macOS 自带的 Info-ZIP 6.00 解不出带 UTF-8 中文文件名的条目（文件名变乱码字节 -> 写盘失败 ->
 # "write error (disk full?)"），故优先用 ditto / python3，并把 unzip 放最后兜底。
 if command -v ditto >/dev/null 2>&1; then
-  ditto -x -k "$ZIP" "$TMP/x" || die "解压失败（ditto）"
+  ditto -x -k "$ZIP" "$TMP/x" || die "extraction failed (ditto)"
 elif command -v python3 >/dev/null 2>&1; then
-  python3 -c "import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$ZIP" "$TMP/x" || die "解压失败（python3）"
+  python3 -c "import zipfile,sys;zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$ZIP" "$TMP/x" || die "extraction failed (python3)"
 elif command -v unzip >/dev/null 2>&1; then
-  unzip -q "$ZIP" -d "$TMP/x" || die "解压失败（unzip）"
+  unzip -q "$ZIP" -d "$TMP/x" || die "extraction failed (unzip)"
 else
-  die "需要 ditto / python3 或 unzip"
+  die "ditto, python3, or unzip is required"
 fi
 SRC="$(find "$TMP/x" -maxdepth 2 -type f -name package.json -exec dirname {} \; | head -n1)"
-[ -n "$SRC" ] || die "zip 结构异常：找不到含 package.json 的目录"
+[ -n "$SRC" ] || die "unexpected zip layout: no directory containing package.json"
 
 install_from_dir "$SRC"

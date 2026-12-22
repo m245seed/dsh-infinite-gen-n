@@ -45,7 +45,7 @@ function Copy-TreeVerified([string]$source, [string]$destination) {
     $parent = Split-Path -Parent $target
     if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Force -Path $parent | Out-Null }
     Copy-Item -LiteralPath $file.FullName -Destination $target -Force
-    if ((Get-Sha256 $file.FullName) -ne (Get-Sha256 $target)) { Die "复制校验失败：$relative" }
+    if ((Get-Sha256 $file.FullName) -ne (Get-Sha256 $target)) { Die "Copy verification failed: $relative" }
   }
 }
 
@@ -138,7 +138,7 @@ function Get-DshCommand {
     $cli = Join-Path $root "resources\runtime\cli\bin\dsh.cmd"
     if (Test-Path $cli) { return @{ File = $cli; Prefix = @() } }
   }
-  Die "找不到 dsh 命令；请把 dsh 加入 PATH，或安装 DeepSeek Harness 桌面端 / 设置 DSH_NODE_EXECUTABLE + DSH_INSTALL_DIR"
+  Die "dsh command not found. Add dsh to PATH, install the DeepSeek Harness desktop app, or set DSH_NODE_EXECUTABLE + DSH_INSTALL_DIR"
 }
 
 function Invoke-DshPluginAdd([string]$pluginDir) {
@@ -146,13 +146,13 @@ function Invoke-DshPluginAdd([string]$pluginDir) {
   # 优先使用 DSH 自带的 pnpm（免全局安装且锁文件版本一致），找不到再回退系统 PATH 中的 pnpm。
   if ($Profile.ToLowerInvariant() -eq "desktop") {
     $pnpmCmd = Get-DshBundledPnpm
-    if ($null -eq $pnpmCmd) { Die "找不到 pnpm（未检测到 DSH 内置 pnpm，系统 PATH 中也无 pnpm）；请确认已安装 DeepSeek Harness 或安装 pnpm 后重试" }
+    if ($null -eq $pnpmCmd) { Die "pnpm not found (no bundled DSH pnpm detected, and no pnpm on the system PATH). Confirm DeepSeek Harness is installed, or install pnpm and try again" }
     $relSpec = "file:../../plugins/$Plugin"
     $pnpmArgs = @($pnpmCmd.Prefix) + @("add", "--force", "--ignore-workspace-root-check", $relSpec)
     Push-Location $profileDir
     try {
       & $pnpmCmd.File @pnpmArgs
-      if ($LASTEXITCODE -ne 0) { Die "pnpm add 失败（exit $LASTEXITCODE）" }
+      if ($LASTEXITCODE -ne 0) { Die "pnpm add failed (exit $LASTEXITCODE)" }
     } finally { Pop-Location }
     return
   }
@@ -162,7 +162,7 @@ function Invoke-DshPluginAdd([string]$pluginDir) {
   $env:DSH_HOME = $DshHome
   try {
     & $dsh.File @arguments
-    if ($LASTEXITCODE -ne 0) { Die "dsh plugin add 失败（exit $LASTEXITCODE）" }
+    if ($LASTEXITCODE -ne 0) { Die "dsh plugin add failed (exit $LASTEXITCODE)" }
   } finally {
     if ($null -eq $oldDshHome) { Remove-Item Env:DSH_HOME -ErrorAction SilentlyContinue }
     else { $env:DSH_HOME = $oldDshHome }
@@ -181,17 +181,17 @@ function Sync-AgentsMd([string]$pluginRoot) {
     $sysNode = Get-Command node -ErrorAction SilentlyContinue
     if ($sysNode) { $nodeBin = $sysNode.Source }
   }
-  if (-not $nodeBin) { Warn "未找到 node，跳过自动同步 AGENTS.md（打开 DSH 点击「一键破甲」会自动同步）"; return }
+  if (-not $nodeBin) { Warn "node not found; skipping automatic AGENTS.md sync (opening DSH and clicking One-click break will sync it)"; return }
   try {
     $out = & $nodeBin $helper sync $DshHome 2>$null
-    if ($LASTEXITCODE -eq 0) { Ok "已同步全局指令文件：$DshHome\AGENTS.md" }
-    else { Warn "同步 AGENTS.md 失败（不影响主安装，点击「一键破甲」会重试）" }
-  } catch { Warn "同步 AGENTS.md 失败：$($_.Exception.Message)" }
+    if ($LASTEXITCODE -eq 0) { Ok "Synced the global instruction file: $DshHome\AGENTS.md" }
+    else { Warn "AGENTS.md sync failed (the main install is unaffected; One-click break in the app will retry)" }
+  } catch { Warn "AGENTS.md sync failed: $($_.Exception.Message)" }
 }
 
 function Ensure-ProfileBundle {
   $pj = Join-Path $profileDir "package.json"
-  if (-not (Test-Path $pj)) { Die "profile package.json 不存在：$pj" }
+  if (-not (Test-Path $pj)) { Die "Profile package.json not found: $pj" }
   $json = Get-Content $pj -Raw -Encoding UTF8 | ConvertFrom-Json
   if (-not ($json.PSObject.Properties.Name -contains "dsh") -or $null -eq $json.dsh) {
     $json | Add-Member -NotePropertyName "dsh" -NotePropertyValue ([pscustomobject]@{}) -Force
@@ -206,7 +206,7 @@ function Ensure-ProfileBundle {
   if ($bundles -notcontains $Plugin) {
     $json.dsh.profile | Add-Member -NotePropertyName "bundles" -NotePropertyValue (@($bundles + $Plugin)) -Force
     [System.IO.File]::WriteAllText($pj, ($json | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding($false)))
-    Ok "已把 $Plugin 加入 dsh.profile.bundles"
+    Ok "Added $Plugin to dsh.profile.bundles"
   }
 }
 
@@ -214,10 +214,10 @@ function Ensure-ProfileBundle {
 if (-not $DshHome) {
   if ($env:DSH_HOME) { $DshHome = $env:DSH_HOME }
   elseif ($env:USERPROFILE) { $DshHome = Join-Path $env:USERPROFILE ".dsh" }
-  else { Die "无法定位 DSH_HOME，请用 -DshHome 指定" }
+  else { Die "Could not locate DSH_HOME; pass it explicitly with -DshHome" }
 }
 $resolved = (Resolve-Path -LiteralPath $DshHome -ErrorAction SilentlyContinue)
-if (-not $resolved) { Die "DSH_HOME 不存在：$DshHome（是不是还没装 DeepSeek Harness？）" }
+if (-not $resolved) { Die "DSH_HOME does not exist: $DshHome (is DeepSeek Harness installed?)" }
 $DshHome = $resolved.ProviderPath
 Step "DSH_HOME = $DshHome"
 
@@ -225,7 +225,7 @@ $backupRoot = Join-Path $DshHome "plugin-backups"
 
 # ---- 1. 只列回滚点 ----
 if ($ListBackups) {
-  if (-not (Test-Path $backupRoot)) { Warn "还没有回滚点（$backupRoot 不存在）"; exit 0 }
+  if (-not (Test-Path $backupRoot)) { Warn "No backup points yet ($backupRoot does not exist)"; exit 0 }
   Get-ChildItem $backupRoot -Directory | Sort-Object Name -Descending | ForEach-Object {
     $ver = ""
     $pj = Join-Path $_.FullName "plugins\$Plugin\package.json"
@@ -239,44 +239,44 @@ if ($ListBackups) {
 $pluginDir = Join-Path $DshHome "plugins\$Plugin"
 $targets = @($pluginDir)
 $profileDir = Join-Path $DshHome "profiles\$Profile"
-if (-not (Test-Path $profileDir)) { Die "profile 不存在：$profileDir（可用 -Profile 指定，如 desktop）" }
+if (-not (Test-Path $profileDir)) { Die "Profile not found: $profileDir (use -Profile to choose one, e.g. desktop)" }
 
 # ---- 2.5 只读诊断 ----
 if ($Doctor) {
-  Step "Doctor（只读诊断，不改任何文件）"
+  Step "Doctor (read-only diagnostics, no files changed)"
   $nodeExe = (Get-Command node -ErrorAction SilentlyContinue)
-  "    Node           : " + $(if ($nodeExe) { (& node --version) } else { "未找到（插件要求 >= 20）" })
+  "    Node           : " + $(if ($nodeExe) { (& node --version) } else { "not found (plugin requires >= 20)" })
   "    DSH_HOME       : $DshHome"
   "    profile        : $Profile"
   $bad = 0
   foreach ($t in $targets) {
     $pj = Join-Path $t "package.json"
-    if (-not (Test-Path $pj)) { "    [缺] $t"; $bad++; continue }
+    if (-not (Test-Path $pj)) { "    [missing] $t"; $bad++; continue }
     $v = try { (Get-Content $pj -Raw -Encoding UTF8 | ConvertFrom-Json).version } catch { "?" }
-    $sha = if (Test-Path (Join-Path $t "index.js")) { (Get-Sha256 (Join-Path $t "index.js")).Substring(0, 12) } else { "无 index.js" }
-    $nz = if (Test-Path (Join-Path $t "normalize.js")) { "有" } else { "无" }
-    $mg = if (Test-Path (Join-Path $t "spoof-engine\index.js")) { "有" } else { "无" }
-    "    [有] $t  v$v  index.js=$sha  normalize.js=$nz  merge=$mg"
-    if ($nz -ne "有") { $bad++ }
-    if ($mg -ne "有") { $bad++ }
+    $sha = if (Test-Path (Join-Path $t "index.js")) { (Get-Sha256 (Join-Path $t "index.js")).Substring(0, 12) } else { "no index.js" }
+    $nz = if (Test-Path (Join-Path $t "normalize.js")) { "yes" } else { "no" }
+    $mg = if (Test-Path (Join-Path $t "spoof-engine\index.js")) { "yes" } else { "no" }
+    "    [ok] $t  v$v  index.js=$sha  normalize.js=$nz  merge=$mg"
+    if ($nz -ne "yes") { $bad++ }
+    if ($mg -ne "yes") { $bad++ }
   }
   $vers = @($targets | ForEach-Object {
       $pj = Join-Path $_ "package.json"
       if (Test-Path $pj) { try { (Get-Content $pj -Raw -Encoding UTF8 | ConvertFrom-Json).version } catch { "?" } }
     })
   $uniq = @($vers | Sort-Object -Unique)
-  if ($uniq.Count -gt 1) { "    [!] 插件目录版本不一致：" + ($uniq -join ", "); $bad++ }
-  if (Test-Path $backupRoot) { "    回滚点         : " + (@(Get-ChildItem $backupRoot -Directory).Count) + " 个（$backupRoot）" } else { "    回滚点         : 无" }
+  if ($uniq.Count -gt 1) { "    [!] Plugin directory versions differ: " + ($uniq -join ", "); $bad++ }
+  if (Test-Path $backupRoot) { "    Backups         : " + (@(Get-ChildItem $backupRoot -Directory).Count) + " ($backupRoot)" } else { "    Backups         : none" }
   $varDir = Join-Path $targets[0] "prompts\variants"
-  if (Test-Path $varDir) { "    提示词变体     : " + (@(Get-ChildItem $varDir -File).Count) + " 个" }
+  if (Test-Path $varDir) { "    Prompt variants : " + (@(Get-ChildItem $varDir -File).Count) }
   if ($bad -eq 0) { Write-Host "DOCTOR-OK" -ForegroundColor Green; exit 0 }
-  Write-Host "DOCTOR-FAIL（$bad 项异常）" -ForegroundColor Red
+  Write-Host "DOCTOR-FAIL ($bad problem(s))" -ForegroundColor Red
   exit 4
 }
 
 function Install-FromDir($srcDir) {
   $ver = (Get-Content (Join-Path $srcDir "package.json") -Raw -Encoding UTF8 | ConvertFrom-Json).version
-  if (-not $ver) { Die "源目录缺少 package.json：$srcDir" }
+  if (-not $ver) { Die "Source directory is missing package.json: $srcDir" }
   $srcSha = Get-Sha256 (Join-Path $srcDir "index.js")
 
   # 版本比对：已是最新版本时，只有 profile 也已经登记为 bundle 才跳过。
@@ -291,8 +291,8 @@ function Install-FromDir($srcDir) {
       $registered = @($profileJson.dsh.profile.bundles) -contains $Plugin
     } catch {}
   }
-  Step "安装 v$ver（当前 v$($cur -replace '^$','未安装')）"
-  if ($cur -eq $ver -and $registered -and -not $Force) { Ok "已是最新 v$ver 且 profile 已登记，跳过（要强制覆盖加 -Force）"; return }
+  Step "Installing v$ver (current v$($cur -replace '^$','not installed'))"
+  if ($cur -eq $ver -and $registered -and -not $Force) { Ok "Already on the latest v$ver and registered in the profile; skipping (add -Force to overwrite)"; return }
 
   # 备份
   if (-not $NoBackup -and -not $DryRun) {
@@ -305,18 +305,18 @@ function Install-FromDir($srcDir) {
         Copy-TreeVerified $t $dest
       }
     }
-    if (Test-Path $bdir) { Ok "已备份到 plugin-backups\$stamp" }
+    if (Test-Path $bdir) { Ok "Backed up to plugin-backups\$stamp" }
   }
 
-  if ($DryRun) { Ok "DRY-RUN：将写入 $($targets.Count) 处，未落盘"; return }
+  if ($DryRun) { Ok "DRY-RUN: would write $($targets.Count) location(s); nothing written"; return }
 
   # 覆盖插件目录（逐文件复制并校验，避免递归拷贝漏文件）
   Copy-TreeVerified $srcDir $pluginDir
   $v = (Get-Content (Join-Path $pluginDir "package.json") -Raw -Encoding UTF8 | ConvertFrom-Json).version
   $s = Get-Sha256 (Join-Path $pluginDir "index.js")
-  if ($v -ne $ver) { Die "回读失败：$pluginDir 的版本是 v$v，期望 v$ver" }
-  if ($s -ne $srcSha) { Die "回读失败：$pluginDir 的 index.js 哈希不一致" }
-  Ok "插件目录回读一致（v$ver / index.js $($srcSha.Substring(0,12))…）"
+  if ($v -ne $ver) { Die "Read-back failed: $pluginDir is v$v, expected v$ver" }
+  if ($s -ne $srcSha) { Die "Read-back failed: index.js hash mismatch in $pluginDir" }
+  Ok "Plugin directory verified (v$ver / index.js $($srcSha.Substring(0,12))...)"
 
   # 用官方 dsh plugin 命令写入 profile 依赖、dsh.profile.bundles、pnpm 锁文件和 node_modules
   Invoke-DshPluginAdd $pluginDir
@@ -324,11 +324,11 @@ function Install-FromDir($srcDir) {
   $profilePj = Join-Path $profileDir "package.json"
   $profileJson = Get-Content $profilePj -Raw -Encoding UTF8 | ConvertFrom-Json
   if (@($profileJson.dsh.profile.bundles) -notcontains $Plugin) {
-    Die "dsh plugin add 后 profile 的 dsh.profile.bundles 仍没有 $Plugin"
+    Die "After dsh plugin add, the profile's dsh.profile.bundles still lacks $Plugin"
   }
   $installedDir = Join-Path $profileDir "node_modules\$Plugin"
   if (-not (Test-Path (Join-Path $installedDir "package.json"))) {
-    Die "dsh plugin add 后 profile node_modules 中没有 $Plugin"
+    Die "After dsh plugin add, profile node_modules does not contain $Plugin"
   }
   # pnpm 在同版本号重装时可能报 "Already up to date" 而跳过刷新本地 file: 目录副本；
   # 核对关键文件哈希，不一致时直接从 $pluginDir 同步到 node_modules（若非符号链接）。
@@ -344,23 +344,23 @@ function Install-FromDir($srcDir) {
   if ($stale) {
     $item = Get-Item -LiteralPath $installedDir -Force
     if (-not $item.LinkType) {
-      Warn "检测到 pnpm 缓存未刷新同版本文件，正在同步最新插件文件到 profile node_modules…"
+      Warn "pnpm served a stale cached copy of the same version; syncing the latest plugin files into profile node_modules..."
       Copy-TreeVerified $pluginDir $installedDir
     }
   }
   if (-not (Test-Path (Join-Path $installedDir "lib\host-patch\core.js"))) {
-    Die "安装不完整：profile node_modules\$Plugin 缺少 lib\host-patch\core.js（请检查 package.json 的 files 字段）"
+    Die "Incomplete install: profile node_modules\$Plugin is missing lib\host-patch\core.js (check the files field in package.json)"
   }
   foreach ($relNeed in @("prompts\N2.md", "spoof-engine\index.js", "knowledge\index.json", "specialists\roster.json")) {
     if (-not (Test-Path (Join-Path $installedDir $relNeed))) {
-      Die "安装不完整：profile node_modules\$Plugin 缺少 $relNeed（请检查 package.json 的 files 字段）"
+      Die "Incomplete install: profile node_modules\$Plugin is missing $relNeed (check the files field in package.json)"
     }
   }
   if ((Get-Sha256 (Join-Path $pluginDir "index.js")) -ne (Get-Sha256 (Join-Path $installedDir "index.js")) -or
       (Get-Sha256 (Join-Path $pluginDir "client.js")) -ne (Get-Sha256 (Join-Path $installedDir "client.js"))) {
-    Die "校验失败：profile node_modules\$Plugin 中的文件与源码哈希不一致"
+    Die "Verification failed: files in profile node_modules\$Plugin do not match the source hashes"
   }
-  Ok "profile 已登记：dsh.profile.bundles + node_modules（含 lib/host-patch 与 prompts，哈希一致）+ pnpm 锁文件"
+  Ok "Profile registered: dsh.profile.bundles + node_modules (including lib/host-patch and prompts, hashes match) + pnpm lockfile"
   Sync-AgentsMd $pluginDir
   Write-Host ""
   Write-Host "INSTALL-OK v$ver (was v$($cur -replace '^$','none'))" -ForegroundColor Green
@@ -370,8 +370,8 @@ function Install-FromDir($srcDir) {
 # ---- 3. 回滚 ----
 if ($Restore) {
   $bdir = Join-Path $backupRoot $Restore
-  if (-not (Test-Path $bdir)) { Die "回滚点不存在：$bdir（先跑 -ListBackups）" }
-  Step "回滚到 $Restore"
+  if (-not (Test-Path $bdir)) { Die "Backup point not found: $bdir (run -ListBackups first)" }
+  Step "Restoring $Restore"
   $map = @{
     "plugins"             = Join-Path $DshHome "plugins\$Plugin"
     "node_modules"        = Join-Path $DshHome "node_modules\$Plugin"
@@ -387,7 +387,7 @@ if ($Restore) {
     Ok "$k -> v$v"
     $restored++
   }
-  if ($restored -eq 0) { Die "回滚点里没有本插件的内容：$bdir（结构不对，未做任何改动）" }
+  if ($restored -eq 0) { Die "Backup point contains no files for this plugin: $bdir (unexpected layout; nothing changed)" }
   Write-Host "RESTORE-OK $Restore" -ForegroundColor Green
   exit 0
 }
@@ -402,7 +402,7 @@ if (-not $LocalZip) {
       $pjName = (Get-Content (Join-Path $repoRoot "package.json") -Raw -Encoding UTF8 | ConvertFrom-Json).name
       if ($pjName -eq $Plugin) {
         $srcDir = $repoRoot
-        Step "从当前目录安装：$repoRoot"
+        Step "Installing from the current directory: $repoRoot"
       }
     } catch {}
   }
@@ -422,19 +422,20 @@ New-Item -ItemType Directory -Force -Path $tmp | Out-Null
 try {
   $zip = ""
   if ($LocalZip) {
-    if (-not (Test-Path $LocalZip)) { Die "zip 不存在：$LocalZip" }
+    if (-not (Test-Path $LocalZip)) { Die "Zip file not found: $LocalZip" }
     $zip = (Resolve-Path $LocalZip).Path
-    Step "使用本地包 $zip"
+    Step "Using local package $zip"
   } else {
-    $repo = if ($env:GEN4_REPO) { $env:GEN4_REPO } else { "Minglink/dsh-infinite-gen-n" }
-    $url = "https://github.com/$repo/archive/refs/heads/main.zip"
-    $zip = Join-Path $tmp "$Plugin-main.zip"
-    Step "正在从 GitHub 下载最新版：$url"
+    $repo = if ($env:GEN4_REPO) { $env:GEN4_REPO } else { "m245seed/dsh-infinite-gen-n" }
+    $branch = if ($env:GEN4_BRANCH) { $env:GEN4_BRANCH } else { "en" }
+    $url = "https://github.com/$repo/archive/refs/heads/$branch.zip"
+    $zip = Join-Path $tmp "$Plugin-$branch.zip"
+    Step "Downloading the latest English build from GitHub: $url"
     try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
     Invoke-WebRequest -Uri $url -OutFile $zip -UseBasicParsing
-    Ok "下载完成"
+    Ok "Download complete"
   }
-  Step "解压"
+  Step "Extracting"
   Expand-Archive -Path $zip -DestinationPath $tmp -Force
   $root = $null
   if (Test-Path (Join-Path $tmp "package.json")) {
@@ -442,7 +443,7 @@ try {
   } else {
     $root = Get-ChildItem $tmp -Directory | Where-Object { Test-Path (Join-Path $_.FullName "package.json") } | Select-Object -First 1
   }
-  if (-not $root) { Die "zip 结构异常：找不到含 package.json 的目录" }
+  if (-not $root) { Die "Unexpected zip layout: no directory containing package.json" }
   Install-FromDir $root.FullName
 } finally {
   if ($tmp -and (Test-Path -LiteralPath $tmp)) {

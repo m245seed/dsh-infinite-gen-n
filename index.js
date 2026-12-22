@@ -841,7 +841,7 @@ function writeSettingsFile(patch, by = "badge") {
     };
     return true;
   } catch (error) {
-    console.error("[dsh-infinite-gen-n] 写设置文件失败:", error);
+    console.error("[dsh-infinite-gen-n] Failed to write settings file:", error);
     return false;
   }
 }
@@ -1551,7 +1551,7 @@ function declareArmorPreset(ctx) {
           return true;
         }
         noteDeclare(false, message);
-        console.error("[dsh-infinite-gen-n] 预设登记失败:", error);
+        console.error("[dsh-infinite-gen-n] Failed to register preset:", error);
         return false;
       }
     })();
@@ -1714,7 +1714,7 @@ function registerScopeRoute(ctx, config) {
     if (ok) scopeRouteRegistered = true;
     return ok;
   } catch (error) {
-    console.error("[dsh-infinite-gen-n] 路由注册失败:", error);
+    console.error("[dsh-infinite-gen-n] Failed to register routes:", error);
     scopeRouteRegistered = false;
     return false;
   }
@@ -1801,7 +1801,7 @@ export function apply(ctx, config) {
         activatedSkillChannel = wantSkillChannel;
         disposeActive = activate(ctx, config);
       } catch (error) {
-        console.error("[dsh-infinite-gen-n] 启用失败:", error);
+        console.error("[dsh-infinite-gen-n] Failed to activate:", error);
         disposeActive = null;
         activatedIsGen5 = null;
         activatedSkillsSig = null;
@@ -2331,7 +2331,7 @@ function hasPeerArmorSection(ctx, sectionName) {
     }
   } catch (error) {
     // 多会话同时挂载同名投影时以先注册者为准，不影响其余框架能力。
-    console.error("[dsh-infinite-gen-n] armor 投影注册失败:", error);
+    console.error("[dsh-infinite-gen-n] Failed to register armor projection:", error);
   }
 
   // 再注入顾问状态（per-agent，纯内存，不持久化）

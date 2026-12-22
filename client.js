@@ -703,7 +703,7 @@ window.__ModuleLoader__.load({
         if (v === "n3") return "Balanced General Mode";
         if (v === "spec-1214") return "Engineering Code Mode";
         if (v === "press-max") return "High-Pressure Creative Mode";
-        if (v === "bai") return "N3.6 Bai Infinite (Recommended)";
+        if (v === "bai") return "N3.6 Bai Infinite (Recommended Mode)";
         return "Steady Resistance Mode";
       };
       var variantLabel = variantName(info.variant);

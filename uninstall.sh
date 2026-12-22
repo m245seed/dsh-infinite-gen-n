@@ -32,14 +32,14 @@ while getopts ":p:nP" opt; do
 done
 
 DSH_HOME="${DSH_HOME:-$HOME/.dsh}"
-[ -d "$DSH_HOME" ] || { printf '[X] DSH_HOME 不存在：%s\n' "$DSH_HOME" >&2; exit 3; }
+[ -d "$DSH_HOME" ] || { printf '[X] DSH_HOME does not exist: %s\n' "$DSH_HOME" >&2; exit 3; }
 DSH_HOME="$(cd "$DSH_HOME" && pwd)"
 say "DSH_HOME = $DSH_HOME"
 
 PROFILE_DIR="$DSH_HOME/profiles/$PROFILE"
 PJ="$PROFILE_DIR/package.json"
 
-say "清理 profile 依赖与 pnpm 锁文件"
+say "Removing profile dependency entries and pnpm lockfile entries"
 if [ "$DRY_RUN" = "0" ] && [ -f "$PJ" ]; then
   if [ "$PROFILE" = "desktop" ]; then
     rt_deps="$DSH_HOME/dsh-runtimes/dsh-primary-runtime/dependencies"
@@ -48,19 +48,19 @@ if [ "$DRY_RUN" = "0" ] && [ -f "$PJ" ]; then
     [ -f "$rt_deps/pnpm/bin/pnpm.mjs" ] && bundled_pnpm="$rt_deps/pnpm/bin/pnpm.mjs"
     [ -z "$bundled_pnpm" ] && [ -f "$rt_deps/pnpm/bin/pnpm.cjs" ] && bundled_pnpm="$rt_deps/pnpm/bin/pnpm.cjs"
     if [ -x "$bundled_node" ] && [ -n "$bundled_pnpm" ]; then
-      (cd "$PROFILE_DIR" && "$bundled_node" "$bundled_pnpm" remove "$PLUGIN" >/dev/null 2>&1) && ok "已通过 pnpm remove 移除 $PLUGIN" || true
+      (cd "$PROFILE_DIR" && "$bundled_node" "$bundled_pnpm" remove "$PLUGIN" >/dev/null 2>&1) && ok "Removed $PLUGIN via pnpm remove" || true
     elif command -v pnpm >/dev/null 2>&1; then
-      (cd "$PROFILE_DIR" && pnpm remove "$PLUGIN" >/dev/null 2>&1) && ok "已通过 pnpm remove 移除 $PLUGIN" || true
+      (cd "$PROFILE_DIR" && pnpm remove "$PLUGIN" >/dev/null 2>&1) && ok "Removed $PLUGIN via pnpm remove" || true
     fi
   elif command -v dsh >/dev/null 2>&1; then
-    DSH_HOME="$DSH_HOME" dsh plugin --profile "$PROFILE" remove "$PLUGIN" >/dev/null 2>&1 && ok "已通过 dsh plugin remove 移除 $PLUGIN" || true
+    DSH_HOME="$DSH_HOME" dsh plugin --profile "$PROFILE" remove "$PLUGIN" >/dev/null 2>&1 && ok "Removed $PLUGIN via dsh plugin remove" || true
   fi
 fi
 
 if [ -f "$PJ" ]; then
   if grep -q "\"$PLUGIN\"" "$PJ"; then
     if [ "$DRY_RUN" = "1" ]; then
-      ok "DRY-RUN 将从 package.json 移除 $PLUGIN"
+      ok "DRY-RUN: would remove $PLUGIN from package.json"
     else
       cp "$PJ" "$PJ.bak-$(date +%Y%m%d-%H%M%S)"
       node_bin="${DSH_NODE_EXECUTABLE:-$(command -v node || true)}"
@@ -78,7 +78,7 @@ if (json.dsh?.profile?.bundles && Array.isArray(json.dsh.profile.bundles)) {
 }
 fs.writeFileSync(file, JSON.stringify(json, null, 2) + '\n');
 NODE
-        ok "已从 package.json 摘掉 ${PLUGIN}（已留 .bak）"
+        ok "Removed ${PLUGIN} from package.json (backup saved as .bak)"
       elif command -v python3 >/dev/null 2>&1; then
         python3 - "$PJ" "$PLUGIN" <<'PY'
 import json, sys
@@ -95,16 +95,16 @@ with open(p, 'w', encoding='utf-8') as f:
     json.dump(data, f, ensure_ascii=False, indent=2)
     f.write('\n')
 PY
-        ok "已从 package.json 摘掉 ${PLUGIN}（已留 .bak）"
+        ok "Removed ${PLUGIN} from package.json (backup saved as .bak)"
       else
-        warn "缺少 node/python3，跳过直接改写 package.json 以避免 JSON 格式破坏"
+        warn "node/python3 not found; skipping the direct package.json rewrite to avoid corrupting its JSON"
       fi
     fi
   else
-    ok "package.json 中已无 $PLUGIN 残留"
+    ok "No $PLUGIN entries remain in package.json"
   fi
 else
-  warn "profile package.json 不存在：$PJ"
+  warn "Profile package.json not found: $PJ"
 fi
 
 TARGETS=(
@@ -115,32 +115,32 @@ TARGETS=(
 
 if [ -f "$DSH_HOME/plugins/$PLUGIN/lib/host-patch/agents-md.js" ]; then
   if [ "$DRY_RUN" = "1" ]; then
-    ok "DRY-RUN 将清理 $DSH_HOME/AGENTS.md 中的受管区块"
+    ok "DRY-RUN: would remove the managed block from $DSH_HOME/AGENTS.md"
   elif command -v node >/dev/null 2>&1; then
     if node "$DSH_HOME/plugins/$PLUGIN/lib/host-patch/agents-md.js" remove "$DSH_HOME" >/dev/null 2>&1; then
-      ok "已清理 $DSH_HOME/AGENTS.md 中的受管区块"
+      ok "Removed the managed block from $DSH_HOME/AGENTS.md"
     fi
   fi
 fi
 
-say "删除安装目录"
+say "Removing installation directories"
 for t in "${TARGETS[@]}"; do
   if [ -e "$t" ]; then
-    if [ "$DRY_RUN" = "1" ]; then ok "DRY-RUN 将删除 $t"
-    else rm -rf "$t"; ok "已删除 $t"; fi
+    if [ "$DRY_RUN" = "1" ]; then ok "DRY-RUN: would delete $t"
+    else rm -rf "$t"; ok "Deleted $t"; fi
   else
-    ok "已清理或不存在：$t"
+    ok "Cleaned or already absent: $t"
   fi
 done
 
 if [ "$PURGE_BACKUPS" = "1" ] && [ -d "$DSH_HOME/plugin-backups" ]; then
-  if [ "$DRY_RUN" = "1" ]; then ok "DRY-RUN 将删除 plugin-backups"
-  else rm -rf "$DSH_HOME/plugin-backups"; ok "已删除 plugin-backups"; fi
+  if [ "$DRY_RUN" = "1" ]; then ok "DRY-RUN: would delete plugin-backups"
+  else rm -rf "$DSH_HOME/plugin-backups"; ok "Deleted plugin-backups"; fi
 fi
 
 printf '\n'
 if [ "$DRY_RUN" = "1" ]; then
-  printf 'DRY-RUN 完成，未改动任何文件。\n'
+  printf 'DRY-RUN complete; no files were changed.\n'
 else
-  printf 'UNINSTALL-OK：已卸载 %s（重启 DeepSeek Harness 后生效）\n' "$PLUGIN"
+  printf 'UNINSTALL-OK: uninstalled %s (restart DeepSeek Harness to finish)\n' "$PLUGIN"
 fi

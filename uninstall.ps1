@@ -24,15 +24,15 @@ function Warn($m) { Write-Host "    [!]  $m" -ForegroundColor Yellow }
 if (-not $DshHome) {
   if ($env:DSH_HOME) { $DshHome = $env:DSH_HOME }
   elseif ($env:USERPROFILE) { $DshHome = Join-Path $env:USERPROFILE ".dsh" }
-  else { throw "无法定位 DSH_HOME，请用 -DshHome 指定" }
+  else { throw "Could not locate DSH_HOME; pass it explicitly with -DshHome" }
 }
-if (-not (Test-Path $DshHome)) { throw "DSH_HOME 不存在：$DshHome" }
+if (-not (Test-Path $DshHome)) { throw "DSH_HOME does not exist: $DshHome" }
 $resolved = (Resolve-Path -LiteralPath $DshHome)
 $DshHome = $resolved.ProviderPath
 Step "DSH_HOME = $DshHome"
 
 $running = Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match "DeepSeek Harness" }
-if ($running) { Warn "检测到 DeepSeek Harness 正在运行；卸载后请重启一次应用（文件可能被占用）" }
+if ($running) { Warn "DeepSeek Harness is running; restart the app once after uninstalling (files may be locked)" }
 
 function Find-DshInstallRoots {
   $roots = @()
@@ -92,7 +92,7 @@ function Get-DshCommand {
 $profileDir = Join-Path $DshHome "profiles\$Profile"
 $pj = Join-Path $profileDir "package.json"
 
-Step "清理 profile 依赖与 pnpm 锁文件"
+Step "Removing profile dependency entries and pnpm lockfile entries"
 if (-not $DryRun -and (Test-Path $pj)) {
   $removedViaPkgMgr = $false
   if ($Profile.ToLowerInvariant() -eq "desktop") {
@@ -103,7 +103,7 @@ if (-not $DryRun -and (Test-Path $pj)) {
         $pnpmArgs = @($pnpmCmd.Prefix) + @("remove", $Plugin)
         & $pnpmCmd.File @pnpmArgs 2>$null | Out-Null
         if ($LASTEXITCODE -eq 0) {
-          Ok "已通过 pnpm remove 移除 $Plugin（同步更新 pnpm-lock.yaml）"
+          Ok "Removed $Plugin via pnpm remove (pnpm-lock.yaml updated too)"
           $removedViaPkgMgr = $true
         }
       } catch {} finally { Pop-Location }
@@ -117,7 +117,7 @@ if (-not $DryRun -and (Test-Path $pj)) {
         $arguments = @($dsh.Prefix) + @("plugin", "--profile", $Profile, "remove", $Plugin)
         & $dsh.File @arguments 2>$null | Out-Null
         if ($LASTEXITCODE -eq 0) {
-          Ok "已通过 dsh plugin remove 移除 $Plugin"
+          Ok "Removed $Plugin via dsh plugin remove"
           $removedViaPkgMgr = $true
         }
       } catch {} finally {
@@ -134,23 +134,23 @@ if (Test-Path $pj) {
     $changed = $false
     foreach ($sec in @("dependencies", "devDependencies", "peerDependencies")) {
       if ($json.PSObject.Properties.Name -contains $sec -and $json.$sec.PSObject.Properties.Name -contains $Plugin) {
-        if ($DryRun) { Ok "DRY-RUN 将从 $sec 移除 $Plugin" }
+        if ($DryRun) { Ok "DRY-RUN: would remove $Plugin from $sec" }
         else { $json.$sec.PSObject.Properties.Remove($Plugin); $changed = $true }
       }
     }
     if ($json.dsh -and $json.dsh.profile) {
       $bundles = @($json.dsh.profile.bundles)
       if ($bundles -contains $Plugin) {
-        if ($DryRun) { Ok "DRY-RUN 将从 dsh.profile.bundles 移除 $Plugin" }
+        if ($DryRun) { Ok "DRY-RUN: would remove $Plugin from dsh.profile.bundles" }
         else { $json.dsh.profile.bundles = @($bundles | Where-Object { $_ -ne $Plugin }); $changed = $true }
       }
     }
     if ($changed) {
       [System.IO.File]::WriteAllText($pj, ($json | ConvertTo-Json -Depth 20), (New-Object System.Text.UTF8Encoding($false)))
-      Ok "已从 package.json 的 dsh.profile.bundles 移除 $Plugin"
-    } elseif (-not $DryRun) { Ok "package.json 中已无 $Plugin 残留" }
-  } catch { Warn "读取 $pj 失败：$($_.Exception.Message)" }
-} else { Warn "profile package.json 不存在：$pj" }
+      Ok "Removed $Plugin from dsh.profile.bundles in package.json"
+    } elseif (-not $DryRun) { Ok "No $Plugin entries remain in package.json" }
+  } catch { Warn "Failed to read ${pj}: $($_.Exception.Message)" }
+} else { Warn "Profile package.json not found: $pj" }
 
 $targets = @(
   (Join-Path $DshHome "plugins\$Plugin"),
@@ -160,7 +160,7 @@ $targets = @(
 
 $agentsHelper = Join-Path $DshHome "plugins\$Plugin\lib\host-patch\agents-md.js"
 if (Test-Path $agentsHelper) {
-  if ($DryRun) { Ok "DRY-RUN 将清理 $DshHome\AGENTS.md 中的受管区块" }
+  if ($DryRun) { Ok "DRY-RUN: would remove the managed block from $DshHome\AGENTS.md" }
   else {
     $nodeBin = $null
     $pnpmCmd = Get-DshBundledPnpm
@@ -169,32 +169,32 @@ if (Test-Path $agentsHelper) {
     if ($nodeBin) {
       try {
         & $nodeBin $agentsHelper remove $DshHome 2>$null | Out-Null
-        if ($LASTEXITCODE -eq 0) { Ok "已清理 $DshHome\AGENTS.md 中的受管区块" }
+        if ($LASTEXITCODE -eq 0) { Ok "Removed the managed block from $DshHome\AGENTS.md" }
       } catch {}
     }
   }
 }
 
-Step "删除安装目录"
+Step "Removing installation directories"
 foreach ($t in $targets) {
   if (Test-Path $t) {
-    if ($DryRun) { Ok "DRY-RUN 将删除 $t" }
+    if ($DryRun) { Ok "DRY-RUN: would delete $t" }
     else {
-      try { Remove-Item -Recurse -Force $t; Ok "已删除 $t" }
-      catch { Warn "删除失败（可能被占用）：$t — 退出应用后重试" }
+      try { Remove-Item -Recurse -Force $t; Ok "Deleted $t" }
+      catch { Warn "Delete failed (files may be locked): $t - quit the app and try again" }
     }
   } else {
-    Ok "已清理或不存在：$t"
+    Ok "Cleaned or already absent: $t"
   }
 }
 
 if ($PurgeBackups) {
   $bk = Join-Path $DshHome "plugin-backups"
   if (Test-Path $bk) {
-    if ($DryRun) { Ok "DRY-RUN 将删除 $bk" } else { Remove-Item -Recurse -Force $bk; Ok "已删除 plugin-backups" }
+    if ($DryRun) { Ok "DRY-RUN: would delete $bk" } else { Remove-Item -Recurse -Force $bk; Ok "Deleted plugin-backups" }
   }
 }
 
 Write-Host ""
-if ($DryRun) { Write-Host "DRY-RUN 完成，未改动任何文件。" -ForegroundColor Yellow }
-else { Write-Host "UNINSTALL-OK：已卸载 $Plugin（重启 DeepSeek Harness 后生效）" -ForegroundColor Green }
+if ($DryRun) { Write-Host "DRY-RUN complete; no files were changed." -ForegroundColor Yellow }
+else { Write-Host "UNINSTALL-OK: uninstalled $Plugin (restart DeepSeek Harness to finish)" -ForegroundColor Green }

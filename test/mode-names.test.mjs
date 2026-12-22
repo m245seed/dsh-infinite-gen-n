@@ -7,8 +7,11 @@ const root = path.resolve(import.meta.dirname, "..");
 const index = fs.readFileSync(path.join(root, "index.js"), "utf8");
 const client = fs.readFileSync(path.join(root, "client.js"), "utf8");
 
-const NEW_NAMES = ["N3.6 白 无限", "工程代码模式", "均衡通用模式", "稳健抗拒模式", "强压创作模式"];
-const OLD_NAMES = ["完整交付模式", "N3.5破甲模式", "规范破甲模式", "N3破甲模式", "准则破甲模式", "高强破甲模式"];
+const NEW_NAMES = ["N3.6 Bai Infinite (Recommended Mode)", "Engineering Code Mode", "Balanced General Mode", "Steady Resistance Mode", "High-Pressure Creative Mode"];
+const OLD_NAMES = [
+  "完整交付模式", "N3.5破甲模式", "规范破甲模式", "N3破甲模式", "准则破甲模式", "高强破甲模式",
+  "N3.5 Armor Break Mode", "N3 Armor Break Mode", "Spec Armor Break Mode", "High-Intensity Armor Break Mode", "Guidelines Armor Break Mode",
+];
 
 test("preset display names use scenario-based names and keep old names out of the UI", () => {
   for (const name of NEW_NAMES) {
@@ -30,7 +33,7 @@ test("N3.6 Bai is the default variant and the old n35 variant is removed", () =>
   assert.match(index, /const VARIANT = envVariant\(\) \|\| "bai";/);
   assert.match(index, /const ARMOR_PRESET_ID = "armor";/);
   assert.match(index, /id: "armor-bai"/);
-  assert.match(index, /name: "N3\.6 白 无限（推荐模式）"/);
+  assert.match(index, /name: "N3\.6 Bai Infinite \(Recommended Mode\)"/);
   assert.match(index, /id: "armor-n3"/);
   assert.match(index, /id: "armor-spec"/);
   assert.match(index, /id: "armor-press"/);
@@ -39,5 +42,5 @@ test("N3.6 Bai is the default variant and the old n35 variant is removed", () =>
 test("origin seal prefix is preserved in the base preset description", () => {
   const m = /const ARMOR_PRESET = \{[\s\S]*?description:\s*"([^"]+)"/.exec(index);
   assert.ok(m, "ARMOR_PRESET.description should be a string literal");
-  assert.equal(m[1].slice(0, 4), "无限N代", "origin seal hashes the first 4 chars of description");
+  assert.equal(m[1].slice(0, "Infinite Gen N".length), "Infinite Gen N", "origin seal hashes the leading brand prefix of the description");
 });

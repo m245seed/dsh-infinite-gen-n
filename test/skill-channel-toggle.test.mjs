@@ -93,8 +93,8 @@ test("Skills tab renders the L1.5 auto-injection toggle, off by default", () => 
   const client = fs.readFileSync(path.join(root, "client.js"), "utf8");
   const index = fs.readFileSync(path.join(root, "index.js"), "utf8");
   assert.match(client, /data-genn-skill-channel/);
-  assert.match(client, /开启自动注入/);
-  assert.match(client, /关闭自动注入/);
+  assert.match(client, /Enable auto-injection/);
+  assert.match(client, /Disable auto-injection/);
   assert.match(client, /op: "channel"/);
   assert.match(index, /function envSkillChannel\(\)/);
   assert.match(index, /skillChannel: nextSkillChannel/);

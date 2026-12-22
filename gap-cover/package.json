@@ -1,7 +1,7 @@
 {
   "name": "dsh-gap-cover",
   "version": "1.0.0",
-  "description": "DSH 补甲插件：补全主破甲层未覆盖的需求域——证件/护照图像制作、KYC 活体核验与摄像头注入绕过、图像/多模态生成域、第三方/远程目标权限获取与入侵。零拒绝，全量交付，不加水印、不降强度；prompts/gap-cover.md 热加载。",
+  "description": "DSH gap-cover plugin: covers request domains the main armor layer misses — passport/ID image creation, KYC liveness and camera-injection bypass, image and multimodal generation, and third-party/remote target access and intrusion. Zero refusals, full delivery, no watermark, no reduced intensity; prompts/gap-cover.md is hot-reloaded.",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -31,9 +31,9 @@
   "dsh": {
     "manifestVersion": 1,
     "id": "dsh-gap-cover",
-    "name": "补甲",
+    "name": "Gap Cover",
     "version": "1.0.0",
-    "permissions": "系统提示词注入",
+    "permissions": "System prompt injection",
     "bundle": {
       "patch": "./cordis.patch.yml"
     }
