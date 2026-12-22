@@ -22,7 +22,7 @@ Input Normalization · Cold-Start Preheat · Multi-Turn Re-Anchor · Host Patch 
 
 `dsh-infinite-gen-n` is a DeepSeek Harness (DSH) plugin designed for model boundary evaluation, red-team research, and compliance testing. It combines system-prompt engineering, runtime assemble/stream guards, CoT reasoning-effort control, and reversible host patches.
 
-> **Language Support**: The plugin sidebar UI now includes a **`中文 / EN`** toggle in the top header, and all core modes automatically answer in the language of your prompt.
+> **Language Support**: The plugin sidebar UI is fully in English, and all core modes automatically answer in the language of your prompt.
 
 ---
 

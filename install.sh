@@ -301,7 +301,7 @@ install_from_dir() {
     fi
   fi
   printf '\nINSTALL-OK v%s (was v%s)\n' "$ver" "${cur:-none}"
-  printf '下一步：启动 DeepSeek Harness → 新建会话 → Agent 预设选「破甲模式」。\n'
+  printf 'Next: launch DeepSeek Harness -> start a new session -> choose an Armor Break Mode agent preset.\n'
 }
 
 # ---- 4. 拿安装包：默认从脚本所在目录装（git clone 后最常用），其次 -f 离线包，最后自动拉取 GitHub main.zip ----

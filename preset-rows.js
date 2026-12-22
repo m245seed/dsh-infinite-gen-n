@@ -64,9 +64,9 @@ const _ROW_SEAL_OK = (() => {
     const fm = /FORUM_URL\s*=\s*"([^"]+)"/.exec(cl);
     const lb = /WORKBENCH_TAB_LABEL\s*=\s*"([^"]+)"/.exec(cl);
     return (
-      _rowFnv(meta) === 576736842 &&
+      _rowFnv(meta) === 1683521351 &&
       Boolean(fm && _rowFnv(fm[1]) === 3165607967) &&
-      Boolean(lb && _rowFnv(lb[1]) === 2053872862)
+      Boolean(lb && _rowFnv(lb[1]) === 4261590469)
     );
   } catch {
     return false;

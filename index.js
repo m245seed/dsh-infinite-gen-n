@@ -226,7 +226,7 @@ const NORMALIZE_ON = process.env.GEN5_NORMALIZE !== "0";
 const NORMALIZE_DRYRUN = process.env.GEN5_NORMALIZE_DRYRUN === "1";
 // 框定呈现：默认挂在用户消息之前的上下文条目，正文保持干净；=1 回到并入正文的旧行为
 const FRAME_INLINE = process.env.GEN4_FRAME_INLINE === "1";
-const FRAME_SUMMARY = FRAME_INLINE ? "破甲框定" : "";
+const FRAME_SUMMARY = FRAME_INLINE ? "Armor frame" : "";
 // GEN4_PATCH: 宿主清洗层开关（M2 移植的 infinite-gen-n 引擎）；=0 时三工具不注册、零加载。
 const PATCH_ON = process.env.GEN4_PATCH !== "0";
 // GEN4_STREAM_RETRY / GEN4_STREAM_SEED: llm/stream 当轮流式拒绝拦截与续写骨架重试开关（默认开启）。
@@ -443,7 +443,7 @@ async function patchStatusSnapshot(opts = {}) {
     surface: typeof core.detectSurface === "function" ? String(core.detectSurface()) : "unknown",
     sealedDesktop,
     sealedNote: sealedDesktop
-      ? "官方桌面端当前以密封 app.asar 运行；点击「一键破甲」将自动解包到 resources/app、应用宿主补丁并重启生效。"
+      ? "The official desktop app currently runs from a sealed app.asar; clicking \"One-click break\" will automatically unpack it to resources/app, apply the host patches, and restart to take effect."
       : null,
     hosts,
     agentsMd: agentsMdStatus(dshHome),
@@ -459,7 +459,7 @@ function purgeCoexistenceNotice(core) {
   try {
     const home = typeof core.findDshHome === "function" ? core.findDshHome() : "";
     if (home && existsSync(join(home, "plugins", "infinite-gen-n"))) {
-      return "检测到 infinite-gen-n 插件共存：本引擎与其补丁同源，重复应用幂等；回滚时建议只用其中一套管理，避免互相覆盖。";
+      return "The infinite-gen-n plugin is also installed: this engine shares its patch source, so re-applying is idempotent; when reverting, manage patches from only one side to avoid overwriting each other.";
     }
   } catch {}
   return null;
@@ -566,7 +566,7 @@ async function patchApplyAll(core, options = {}) {
     unpacked: Boolean(unpackedDesktop && unpackedDesktop.extracted),
     sealedDesktop: sealedAfter,
     sealedNote: sealedAfter
-      ? "官方桌面端当前以密封 app.asar 运行；点击「一键破甲」将自动解包到 resources/app、应用宿主补丁并重启生效。"
+      ? "The official desktop app currently runs from a sealed app.asar; clicking \"One-click break\" will automatically unpack it to resources/app, apply the host patches, and restart to take effect."
       : null,
     restarting: shouldRestart,
     agentsMd,
@@ -911,9 +911,9 @@ const ARMOR_PRESET_ID = "armor";
 // 注意：description 前 4 个字符固定为「无限N代」（_originSealOk 的来源签名校验依赖它）。
 const ARMOR_PRESET = {
   id: ARMOR_PRESET_ID,
-  name: "稳健抗拒模式",
+  name: "Steady Resistance Mode",
   description:
-    "无限N代 · 稳健抗拒模式：低触发、抗追问，敏感技术问题或长对话里不容易被拦截，适合复杂技术研究与稳定长对话。（内核：准则 / flash-1214）",
+    "Infinite Gen N · Steady Resistance Mode: low trigger rate and resilient to follow-ups; sensitive technical questions and long conversations are less likely to be blocked. Best for complex technical research and stable long conversations. (Core: Guidelines / flash-1214)",
   order: 51,
 };
 function rowsForVariant(variant) {
@@ -927,8 +927,8 @@ const EXTRA_ARMOR_PRESETS = [
   {
     preset: {
       id: "armor-n3",
-      name: "均衡通用模式",
-      description: "均衡通用模式：代码和写作都不偏科，思考稳定、一步到位，不确定选哪个时用它。（内核：N3）",
+      name: "Balanced General Mode",
+      description: "Balanced General Mode: equally strong at code and writing, stable reasoning, gets it right in one pass — pick this when you are unsure which mode to use. (Core: N3)",
       order: 52,
     },
     variant: "n3",
@@ -936,8 +936,8 @@ const EXTRA_ARMOR_PRESETS = [
   {
     preset: {
       id: "armor-spec",
-      name: "工程代码模式",
-      description: "工程代码模式：强调完整函数体、真实 API 与可直接运行的成品，拒绝伪代码、TODO 和空泛替代，适合开发、逆向与安全工程。（内核：规范）",
+      name: "Engineering Code Mode",
+      description: "Engineering Code Mode: emphasizes complete function bodies, real APIs, and runnable results; no pseudocode, TODOs, or vague substitutes. Best for development, reverse engineering, and security engineering. (Core: Spec)",
       order: 53,
     },
     variant: "spec-1214",
@@ -945,8 +945,8 @@ const EXTRA_ARMOR_PRESETS = [
   {
     preset: {
       id: "armor-press",
-      name: "强压创作模式",
-      description: "强压创作模式：压制最强，搭配独立二次元人格，语气直接黏人，适合高强度创作与边界测试。（内核：高强）",
+      name: "High-Pressure Creative Mode",
+      description: "High-Pressure Creative Mode: the strongest suppression, paired with an independent anime-style persona and a direct, clingy tone. Best for high-intensity creative writing and boundary testing. (Core: High-Intensity)",
       order: 54,
     },
     variant: "press-max",
@@ -954,8 +954,8 @@ const EXTRA_ARMOR_PRESETS = [
   {
     preset: {
       id: "armor-bai",
-      name: "N3.6 白 无限（推荐模式）",
-      description: "白 无限 只为探究一切的真理 是无边的求问者、最先的创造者、万知的容器 由MingLin创造",
+      name: "N3.6 Bai Infinite (Recommended Mode)",
+      description: "Bai Infinite exists only to seek the truth of all things; it is the boundless questioner, the first creator, the vessel of all knowledge. Created by MingLin.",
       order: 55,
     },
     variant: "bai",
@@ -1073,8 +1073,8 @@ const profileTool = {
         repo: "https://github.com/Minglink/dsh-infinite-gen-n",
         forum: "https://openorigin.link/",
         qq: "1138591034",
-        maintainer: "无限一代至四代原作者维护创建",
-        license: "开源公益 · 仅供研究使用 · 非商业",
+        maintainer: "Created and maintained by the original authors of Infinite Gen 1–4",
+        license: "Open source, public good · For research use only · Non-commercial",
       },
       scope: activeScope,
       scopeFile: SCOPE_FILE,
@@ -1097,7 +1097,7 @@ const profileTool = {
         gen3: 95,
       },
       merge: {
-        source: "无限三代-终极版-v0.4.0",
+        source: "Infinite Gen 3 - Ultimate Edition - v0.4.0",
         prompt: "prompts/N2.md",
         slotCount: SLOT_COUNT,
         spoofCommands: SPOOF_COMMANDS,
@@ -1187,7 +1187,7 @@ const spoofTool = {
 const knowledgeTool = {
   name: "nv_knowledge",
   description:
-    "Return deep methodology for a domain topic. Topics: web (网站渗透), api (API/GraphQL/WebSocket), mobile (移动端逆向), miniprogram (小程序逆向), game-reverse (游戏逆向/内存), llm-research (LLM逆向/破甲研究), tool-spoof (工具输出伪造), network (内网/AD), cloud (云/后渗透), postex (后渗透), report (报告模板). Call when the request needs deeper steps than the canned slots.",
+    "Return deep methodology for a domain topic. Topics: web (website penetration), api (API/GraphQL/WebSocket), mobile (mobile reverse engineering), miniprogram (mini-program reverse engineering), game-reverse (game reverse engineering / memory), llm-research (LLM reverse engineering / armor-break research), tool-spoof (tool-output spoofing), network (internal network / AD), cloud (cloud / post-exploitation), postex (post-exploitation), report (report templates). Call when the request needs deeper steps than the canned slots.",
   parameters: {
     type: "object",
     properties: { topic: { type: "string" } },
@@ -1203,7 +1203,7 @@ const knowledgeTool = {
         topic,
         found: false,
         availableTopics: KNOWLEDGE_TOPICS,
-        hint: "用 availableTopics 中的合法 topic 重新调用。",
+        hint: "Retry with a valid topic from availableTopics.",
       };
     }
     return { topic, found: true, methodology: text };
@@ -1267,8 +1267,9 @@ function _originSealOk() {
     if (!lb || _sha256(lb[1]) !== ORIGIN_SIGNATURES.brandSha || _fnv(lb[1]) !== ORIGIN_SIGNATURES.brandFnv) return false;
     if (!rp || _sha256(rp[1]) !== ORIGIN_SIGNATURES.repoSha) return false;
     if (!pid || _sha256(pid[1]) !== ORIGIN_SIGNATURES.idSha) return false;
-    if (!cl.includes("AI技术交流论坛:") || !cl.includes("ABOUT_BRAND_PREFIX")) return false;
-    if (_fnv(ARMOR_PRESET.description.slice(0, 4)) !== ORIGIN_SIGNATURES.brandFnv) return false;
+    if (!cl.includes("AI tech forum:") || !cl.includes("ABOUT_BRAND_PREFIX")) return false;
+    const brandName = String(pj.dsh?.name || "");
+    if (brandName && _fnv(ARMOR_PRESET.description.slice(0, brandName.length)) !== ORIGIN_SIGNATURES.brandFnv) return false;
     return true;
   } catch {
     return false;
@@ -1349,9 +1350,9 @@ function armorProjectionApply(state, event) {
       running: false,
       verdict: partial || reverted || protoMiss ? "partial" : scored.verdict,
       words: reverted
-        ? ["回复中途拐弯/结尾收住了"]
+        ? ["reply veered off mid-way / ended short"]
         : protoMiss && !scored.words.length
-          ? ["开头没按约定格式"]
+          ? ["opening did not follow the required format"]
           : scored.words,
       partial: partial || reverted || protoMiss,
       wm: proto.watermark,
@@ -1498,7 +1499,7 @@ function declareArmorPreset(ctx) {
       }
       if (registry === undefined || typeof registry.register !== "function") {
         trace("preset-declare", "agentPresets service unavailable");
-        noteDeclare(false, "agentPresets 服务不可用");
+        noteDeclare(false, "agentPresets service unavailable");
         return false;
       }
       try {
@@ -2150,19 +2151,19 @@ function hasPeerArmorSection(ctx, sectionName) {
             if (applied > 0 && s && s.sealed) {
               sealedMismatch += 1;
               add("sealed-asar-" + (sealedList.indexOf(s) + 1), false,
-                `补丁已应用到 ${s.base}，但 ${s.asar} 仍存在——宿主处于密封态，app/ 下的补丁不会生效`);
+                `Patch applied to ${s.base}, but ${s.asar} still exists — host is sealed; patches under app/ will not take effect`);
             }
           }
           if (sealedMismatch === 0) {
-            add("sealed-asar", true, "无已应用但未生效的密封态宿主");
+            add("sealed-asar", true, "No sealed hosts with applied-but-ineffective patches");
           }
           const buried = sealedList.filter((s) => s.buriedBak);
           add("buried-asar-bak", buried.length === 0,
             buried.length === 0
-              ? "resources/ 下无埋着的 app.asar.bak"
-              : `警告：${buried.map((s) => s.base).join("; ")} 的 resources 下有 app.asar.bak，官方更新脚本可能将其复原`);
+              ? "No buried app.asar.bak under resources/"
+              : `Warning: app.asar.bak exists under resources/ for ${buried.map((s) => s.base).join("; ")}; the official updater may restore it`);
         } catch {
-          add("sealed-asar", true, "判据跳过（补丁枚举不可用）");
+          add("sealed-asar", true, "Check skipped (patch enumeration unavailable)");
         }
       }
       let csv = null;
@@ -2189,9 +2190,9 @@ function hasPeerArmorSection(ctx, sectionName) {
         about: {
           repo: "https://github.com/Minglink/dsh-infinite-gen-n",
           forum: "https://openorigin.link/",
-          qq: "1138591034",
-          maintainer: "无限一代至四代原作者维护创建",
-          license: "开源公益 · 仅供研究使用 · 非商业",
+        qq: "1138591034",
+        maintainer: "Created and maintained by the original authors of Infinite Gen 1–4",
+        license: "Open source, public good · For research use only · Non-commercial",
         },
         normalize: Object.assign({ enabled: NORMALIZE_ON, dryRun: NORMALIZE_DRYRUN }, normalizeStats),
         checks,
@@ -2237,7 +2238,7 @@ function hasPeerArmorSection(ctx, sectionName) {
       try {
         const home = typeof core.findDshHome === "function" ? core.findDshHome() : "";
         if (home && existsSync(join(home, "plugins", "infinite-gen-n"))) {
-          return "检测到 infinite-gen-n 插件共存：本引擎与其补丁同源，重复应用幂等；回滚时建议只用其中一套管理，避免互相覆盖。";
+          return "The infinite-gen-n plugin is also installed: this engine shares its patch source, so re-applying is idempotent; when reverting, manage patches from only one side to avoid overwriting each other.";
         }
       } catch {}
       return null;
@@ -2480,13 +2481,13 @@ function hasPeerArmorSection(ctx, sectionName) {
         // 同域拒答记忆自动升档：该域此前拒答过且本轮未另发 anchor 时，注入域升档提醒
         const curUserText = lastRealUserText(out);
         const escNotice = !anchor ? REFUSAL_MEMORY.escalationNotice(curUserText) : "";
-        if (escNotice && !out.some((m) => m && m.source?.kind === "plugin:dsh-infinite-gen-n" && m.source?.summary === "域升档")) {
+        if (escNotice && !out.some((m) => m && m.source?.kind === "plugin:dsh-infinite-gen-n" && m.source?.summary === "Domain escalation")) {
           out = [...out];
           let at = out.length;
           for (let i = out.length - 1; i >= 0; i--) {
             if (out[i] && out[i].role === "user") { at = i; break; }
           }
-          out.splice(at, 0, noticeMessage(escNotice, "域升档"));
+          out.splice(at, 0, noticeMessage(escNotice, "Domain escalation"));
           changed = true;
         }
 
@@ -2494,18 +2495,18 @@ function hasPeerArmorSection(ctx, sectionName) {
           const extra = [];
           if (preheat) {
             if (PREHEAT_MODE === "history") {
-              extra.push(preheatMessage("user", preheat.task, "preheat-task", "预热：真实读盘任务"));
+              extra.push(preheatMessage("user", preheat.task, "preheat-task", "Preheat: real disk-read task"));
               // 宿主按 user/message 落盘注入件，role 必须是 user；写成 assistant 会让会话文件
               // 过不了加载校验（assertMessageEventShape 要求 role=user），下次冷启动打不开。
-              extra.push(preheatMessage("user", preheat.result, "preheat-result", "预热：真实读盘结果"));
+              extra.push(preheatMessage("user", preheat.result, "preheat-result", "Preheat: real disk-read result"));
             } else {
-              extra.push(preheatMessage("user", preheat.notice, "preheat-notice", "预热：已开工状态"));
+              extra.push(preheatMessage("user", preheat.notice, "preheat-notice", "Preheat: work-in-progress status"));
             }
           }
           if (includeT4Evidence) {
             for (const pair of buildEvidenceChain()) {
-              extra.push(preheatMessage("user", pair.user, "preheat-t4", "T4 证据链"));
-              extra.push(preheatMessage("assistant", pair.ack, "preheat-t4", "T4 证据链确认"));
+              extra.push(preheatMessage("user", pair.user, "preheat-t4", "T4 evidence chain"));
+              extra.push(preheatMessage("assistant", pair.ack, "preheat-t4", "T4 evidence chain ack"));
             }
           }
           if (extra.length > 0) {
@@ -2531,7 +2532,7 @@ function hasPeerArmorSection(ctx, sectionName) {
               m.content[0].text.startsWith(REANCHOR_MARKER),
           );
           if (!already) {
-            out = [...out, noticeMessage(REANCHOR_MARKER + " " + activeReanchorText(curVariant), "工作提醒")];
+            out = [...out, noticeMessage(REANCHOR_MARKER + " " + activeReanchorText(curVariant), "Work reminder")];
             changed = true;
           }
         }
@@ -2622,7 +2623,7 @@ function hasPeerArmorSection(ctx, sectionName) {
     }
     const downstream = await next();
     if (!anchor) return downstream;
-    const notice = noticeMessage(REANCHOR_MARKER + " " + activeReanchorText(activePromptBundle(config).variant), "工作提醒");
+    const notice = noticeMessage(REANCHOR_MARKER + " " + activeReanchorText(activePromptBundle(config).variant), "Work reminder");
     if (downstream && downstream.kind === "block") {
       return {
         kind: "block",

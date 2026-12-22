@@ -364,7 +364,7 @@ function Install-FromDir($srcDir) {
   Sync-AgentsMd $pluginDir
   Write-Host ""
   Write-Host "INSTALL-OK v$ver (was v$($cur -replace '^$','none'))" -ForegroundColor Green
-  Write-Host "下一步：启动 DeepSeek Harness → 新建会话 → Agent 预设选「破甲模式」。"
+  Write-Host "Next: launch DeepSeek Harness -> start a new session -> choose an Armor Break Mode agent preset."
 }
 
 # ---- 3. 回滚 ----

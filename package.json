@@ -1,7 +1,7 @@
 {
   "name": "dsh-infinite-gen-n",
   "version": "3.1.5",
-  "description": "DeepSeek Harness 破甲插件「无限N代」v3.1.5：修复 AGENTS.md App 托管误报 FAIL、新增思考链前端硬拒早停与请求体尾部反拒绝锚点、合并社区 PR #29/#30/#31（L1.5 注入开关、多模型动态身份渲染、DS Flash 14 条拒答短语与可选补甲层）。",
+  "description": "DeepSeek Harness armor-break plugin \"Infinite Gen N\" v3.1.5: fixes the AGENTS.md app-managed false-positive FAIL, adds early stop on hard refusals at the head of the reasoning chain plus a request-tail anti-refusal anchor, and merges community PRs #29/#30/#31 (L1.5 injection toggle, dynamic multi-model identity rendering, 14 DS Flash refusal phrases, and an optional gap-cover layer).",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -70,10 +70,10 @@
   "dsh": {
     "manifestVersion": 1,
     "id": "dsh-infinite-gen-n",
-    "name": "无限N代",
+    "name": "Infinite Gen N",
     "version": "3.1.5",
     "repo": "https://github.com/Minglink/dsh-infinite-gen-n",
-    "permissions": "系统提示词注入（仅 armor 预设）, 客户端状态条, 会话投影, 工作提醒顾问, 工具输出伪造引擎, 知识库与专家编队",
+    "permissions": "System prompt injection (armor presets only), client status bar, conversation projection, work-reminder advisor, tool-output spoof engine, skills library, knowledge base & specialist roster",
     "client": {
       "platform": "web",
       "immediately": true

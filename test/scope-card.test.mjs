@@ -17,22 +17,22 @@ function h(s) {
   return x >>> 0;
 }
 
-test("scope card renders between the 操作 and 关于 cards of the 破甲层 tab", () => {
-  const op = client.indexOf('"一键还原"');
+test("scope card renders between the Actions and About cards of the Purge Layer tab", () => {
+  const op = client.indexOf('"One-click revert"');
   const card = client.indexOf("react.createElement(ScopeCard");
-  const about = client.indexOf('"关于"');
+  const about = client.indexOf('"About"');
   assert.ok(op > 0 && card > 0 && about > 0, "all three anchors should exist");
-  assert.ok(op < card && card < about, "ScopeCard goes after 操作 and before 关于");
+  assert.ok(op < card && card < about, "ScopeCard goes after Actions and before About");
 });
 
 test("scope card switches local / global through the same /genn/scope endpoint", () => {
   assert.match(client, /"data-genn-scope-card"/);
   assert.match(client, /data-genn-scope/);
-  assert.match(client, /"仅当前预设"/);
-  assert.match(client, /"全部会话"/);
+  assert.match(client, /"Current preset only"/);
+  assert.match(client, /"All sessions"/);
   // One option per scope value, and the write path goes through writeScope.
-  assert.match(client, /option\("仅当前预设", "local", !global\)/);
-  assert.match(client, /option\("全部会话", "global", global\)/);
+  assert.match(client, /option\("Current preset only", "local", !global\)/);
+  assert.match(client, /option\("All sessions", "global", global\)/);
   assert.match(client, /writeScope\(next, function \(data\)/);
   assert.match(client, /data\.error === "env-override"/);
 });
@@ -46,8 +46,8 @@ test("the brand integrity constants still verify after the client edit", () => {
   assert.equal(h(grab("PLUGIN_ID")), 878577067);
   assert.equal(h(grab("REPO_URL")), 1862370009);
   assert.equal(h(grab("FORUM_URL")), 3165607967);
-  assert.equal(h(grab("WORKBENCH_TAB_LABEL")), 2053872862);
-  assert.equal(h(grab("ABOUT_BRAND_PREFIX")), 1055926212);
+  assert.equal(h(grab("WORKBENCH_TAB_LABEL")), 4261590469);
+  assert.equal(h(grab("ABOUT_BRAND_PREFIX")), 1838482219);
 });
 
 test("the workbench content scrolls inside the flex column host", () => {

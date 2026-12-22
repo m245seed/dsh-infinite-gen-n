@@ -82,7 +82,7 @@ test("locked built-ins stay on; unlocked built-ins toggle; state persists", (t) 
   ]);
   assert.deepEqual(enabledSkillNames(BUILTIN, h), ["genn-security", "genn-writing"]);
 
-  assert.throws(() => setSkillEnabled("genn-security", false, { builtin: BUILTIN, home: h }), /已锁定/);
+  assert.throws(() => setSkillEnabled("genn-security", false, { builtin: BUILTIN, home: h }), /locked/);
   assert.deepEqual(enabledSkillNames(BUILTIN, h), ["genn-security", "genn-writing"]);
 
   setSkillEnabled("genn-adb", true, { builtin: BUILTIN, home: h });
@@ -90,7 +90,7 @@ test("locked built-ins stay on; unlocked built-ins toggle; state persists", (t) 
   assert.ok(fs.existsSync(skillsStatePath(h)));
   setSkillEnabled("genn-adb", false, { builtin: BUILTIN, home: h });
   assert.deepEqual(enabledSkillNames(BUILTIN, h), ["genn-security", "genn-writing"]);
-  assert.throws(() => setSkillEnabled("nope", true, { builtin: BUILTIN, home: h }), /未知技能/);
+  assert.throws(() => setSkillEnabled("nope", true, { builtin: BUILTIN, home: h }), /Unknown skill/);
 });
 
 test("importSkillZip unpacks SKILL.md + resources to our skills dir, default off", async (t) => {
@@ -119,7 +119,7 @@ test("importSkillZip unpacks SKILL.md + resources to our skills dir, default off
   removeSkill("my-zip-skill", { home: h });
   assert.equal(fs.existsSync(dir), false);
   assert.deepEqual(enabledSkillNames(BUILTIN, h), ["genn-security", "genn-writing"]);
-  assert.throws(() => removeSkill("genn-security", { home: h }), /只能删除导入的技能/);
+  assert.throws(() => removeSkill("genn-security", { home: h }), /Only imported skills/);
 });
 
 test("importSkillZip rejects malformed archives and built-in name conflicts", async (t) => {
@@ -128,9 +128,9 @@ test("importSkillZip rejects malformed archives and built-in name conflicts", as
   const clash = zipStore([
     { name: "genn-security/SKILL.md", data: "---\nname: genn-security\ndescription: clash\n---\nbody" },
   ]);
-  await assert.rejects(() => importSkillZip({ filename: "clash.zip", data: clash }, { builtin: BUILTIN, home: h }), /重名/);
+  await assert.rejects(() => importSkillZip({ filename: "clash.zip", data: clash }, { builtin: BUILTIN, home: h }), /conflicts/);
   const noMd = zipStore([{ name: "x/readme.txt", data: "hi" }]);
-  await assert.rejects(() => importSkillZip({ filename: "nomd.zip", data: noMd }, { builtin: BUILTIN, home: h }), /未找到 SKILL\.md/);
+  await assert.rejects(() => importSkillZip({ filename: "nomd.zip", data: noMd }, { builtin: BUILTIN, home: h }), /No SKILL\.md/);
 });
 
 test("skillsSignature changes when a skill is toggled or a zip skill imported", async (t) => {
