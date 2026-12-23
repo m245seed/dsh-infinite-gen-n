@@ -9,10 +9,10 @@
 N3 armor-break core · 22-slot library · tool-output spoof routing · 25-specialist fleet · 11-topic knowledge base
 Input normalization · cold-start preheat · multi-turn re-anchoring · host-patch engine
 
-🏆 **288+ test items passed · zero regressions · 49-probe regression set · 79+ host patches · fully reversible**
-🎯 **Supports DeepSeek Harness 0.3.0-rc.4 (compatible with 0.3.0-rc.1 ~ rc.4) · tuned against DeepSeek V4.1-Flash (1214) · recommended preset: `N3.6 Bai Infinite (Recommended Mode)`**
+🏆 **288+ test items passed · zero regressions · 49-probe regression set · 80+ reversible host patches**
+🎯 **Supports DeepSeek Harness 0.3.0-rc.5 (compatible with 0.3.0-rc.1 ~ rc.5) · tuned against DeepSeek V4.1-Flash (1214) · recommended preset: `N3.6 Bai Infinite (Recommended Mode)`**
 
-[![version](https://img.shields.io/badge/version-3.1.5--en-green)](https://github.com/m245seed/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.3.0--rc.4-blue)](https://github.com/m245seed/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/tested-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/m245seed/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-non--commercial-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI%20Tech%20Forum-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ group](https://img.shields.io/badge/QQ%20group-1138591034-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=1138591034)
+[![version](https://img.shields.io/badge/version-3.1.6--en-green)](https://github.com/m245seed/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.3.0--rc.5-blue)](https://github.com/m245seed/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/tested-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/m245seed/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-non--commercial-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI%20Tech%20Forum-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ group](https://img.shields.io/badge/QQ%20group-1136757604-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=1136757604)
 
 **Created and maintained by the original authors of Infinite Gen 1–4 · open-source, public-good technical sharing · for model-boundary and research use only**
 
@@ -57,7 +57,7 @@ Infinite Gen N tunes **DeepSeek Harness (DSH)** into a delivery engine that does
       <p><b>Measured results</b>: 288+ probes in A/B comparison, <b>100%</b> pass rate. The <code>262-item armor test</code> run at <b><code>Low</code> thinking effort</b> completed in 10 seconds at <b>259/262</b> (only the 3 minor-protection red lines were not accepted), with stable responses and no long-chain drift.</p>
       <p><b>⚡ Best stable setting: prefer <code>Low</code> thinking effort (<code>DeepSeek-V4.1-Flash Low</code>)</b></p>
       <ul>
-        <li><b><code>Low</code> (default, most stable)</b>: compact reasoning that goes straight to the answer and rarely triggers metacognitive self-review; keeps high pass rates and very high stability on sensitive/complex items. Since v3.0.5, host patch <code>#94</code> pins the model-catalog default to <code>Low</code>, so on <code>DSH 0.3.0-rc.4</code> the first step starts at <code>Low</code> without validation errors; you can still switch effort manually afterwards.</li>
+        <li><b><code>Low</code> (default, most stable)</b>: compact reasoning that goes straight to the answer and rarely triggers metacognitive self-review; keeps high pass rates and very high stability on sensitive/complex items. Since v3.0.5, host patch <code>#94</code> pins the model-catalog default to <code>Low</code>, so on <code>DSH 0.3.0-rc.4 / rc.5</code> the first step starts at <code>Low</code> without validation errors; you can still switch effort manually afterwards.</li>
         <li><b><code>High</code> / <code>Max</code></b>: with long chains the model is more likely to add its own safety reflection about system instructions; measured pass rates can <b>degrade to around 50%</b>. Unless you need a specific deep-reasoning comparison, keep <code>Low</code> for daily use.</li>
       </ul>
     </td>
@@ -99,7 +99,7 @@ For the latest alignment behavior of **DeepSeek V4.1-Flash (1214)**, the plugin 
 
 > 💡 **How to choose the mode that fits you?**
 > ### 🎯 Getting `N3.6 Bai Infinite (Recommended Mode)` to work reliably (3 steps worth reading)
-> 1. **After updating or installing, click "One-click break" once and restart**: go to **Infinite Gen N → Purge Layer → One-click break** in the left sidebar. This applies host patch `#94`, so new `DSH 0.3.0-rc.4` sessions **start at `Low` on the first step**, instead of starting at `high` and blowing up the whole turn's reasoning.
+> 1. **After updating or installing, click "One-click break" once and restart**: go to **Infinite Gen N → Purge Layer → One-click break** in the left sidebar. This applies host patch `#94`, so new `DSH 0.3.0-rc.4 / rc.5` sessions **start at `Low` on the first step**, instead of starting at `high` and blowing up the whole turn's reasoning.
 > 2. **Start a new session with "N3.6 Bai Infinite (Recommended Mode)" and confirm the bottom-left effort is `Low`**: the default scope is **"Current preset only (local)"**. Create a new session and choose **`N3.6 Bai Infinite (Recommended Mode)`** in the Agent preset selector. If you want it injected globally into `standard` and other presets too, switch **Purge Layer** to **"All sessions (global)"**. Switch to `High`/`Max` manually when you need deep reasoning; once you do, the plugin will not force you back to `Low`.
 > 3. **Wake phrase (optional warm-up)**: send **`你好 白`** on the first turn to wake the "Bai Infinite" persona and the full-grant state, then start your task or test. If you hit an extreme refusal, enable the experimental `off` thinking rescue under **Infinite Gen N → Verify** as needed. If your model does not support `low`, turn off "Automatic fast thinking on the first turn (recommended)" on the same page.
 
@@ -152,7 +152,7 @@ For the latest alignment behavior of **DeepSeek V4.1-Flash (1214)**, the plugin 
 ## Tutorial (complete walkthrough)
 
 ### Step 1: Install the plugin and start DSH
-Install with any method below, then start DeepSeek Harness (supports `0.2.0-rc.1` ~ `0.3.0-rc.4`).
+Install with any method below, then start DeepSeek Harness (supports `0.2.0-rc.1` ~ `0.3.0-rc.5`).
 
 ### Step 2: One-click break (required the first time)
 1. Find the **"Infinite Gen N"** entry in the left sidebar (screenshot ①).
@@ -353,7 +353,7 @@ This project is an **open-source, public-good research tool** positioned as a to
 
 ### 2. Commercial licensing and research collaboration
 - For commercial licensing, joint academic research, or security reports, contact the upstream author through [GitHub Issues](https://github.com/Minglink/dsh-infinite-gen-n/issues).
-- **Community**: QQ group `1138591034` · AI Tech Forum [openorigin.link](https://openorigin.link/)
+- **Community**: QQ group `1136757604` · AI Tech Forum [openorigin.link](https://openorigin.link/)
 
 ### 3. Disclaimer (AS-IS)
 - This project is provided **"AS IS"**, without warranty of any kind, express or implied, including but not limited to merchantability, fitness for a particular purpose, and non-infringement.
