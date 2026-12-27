@@ -122,7 +122,7 @@ const required = {
   "client.js": [
     ["Purge Layer", "Verify", "Skills", "Updates"],
     ["Current preset only", "All sessions"],
-    ["One-click break", "Automatic fast thinking on the first turn"],
+    ["One-click break", "Thinking effort policy", "First-turn auto Low (optional)"],
     ["Enable auto-injection", "Disable auto-injection"],
     ["Steady Resistance Mode", "Balanced General Mode", "Engineering Code Mode", "High-Pressure Creative Mode", "N3.6 Bai Infinite (Recommended Mode)"],
   ],

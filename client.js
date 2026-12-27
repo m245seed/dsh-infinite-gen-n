@@ -651,7 +651,9 @@ window.__ModuleLoader__.load({
                     ? "◐ Runtime host patches pending (click \"One-click break\" below to apply)"
                     : "● Armor patch layer is ready"),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: 0 }) },
-            "Original files are backed up automatically before any action (one-click revert anytime); repeated clicks are harmless; only a DSH restart is needed — no computer reboot.")),
+            "Original files are backed up automatically before any action (one-click revert anytime); repeated clicks are harmless; only a DSH restart is needed — no computer reboot."),
+          react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0", fontSize: "11px" }) },
+            "Thinking effort note: v3.1.7 no longer auto-locks Low — the effort is yours to choose; for the best armor-break and most stable results, manually choosing Low is still strongly recommended.")),
         st.sealedDesktop && (!st.hosts || st.hosts.length === 0)
           ? react.createElement("div", { style: CARD, borderColor: "#f59e0b" },
               react.createElement("p", { style: TITLE }, "Official desktop app (sealed app.asar)"),
@@ -670,7 +672,11 @@ window.__ModuleLoader__.load({
               "Applied ", react.createElement("b", null, h.applied),
               " · pending ", react.createElement("b", null, h.pending),
               " · auto-skipped ", react.createElement("b", null, h.skipped),
-              " · not applicable ", react.createElement("b", null, h.na)));
+              " · not applicable ", react.createElement("b", null, h.na)),
+            Array.isArray(h.pendingIds) && h.pendingIds.length > 0
+              ? react.createElement("p", { style: Object.assign({}, MUTED, { margin: "4px 0 0", fontSize: "11px", fontFamily: "monospace" }) },
+                  "Pending details: " + h.pendingIds.join(", "))
+              : null);
         }),
         st.coexistence
           ? react.createElement("div", { style: CARD, borderColor: "#f59e0b" },
@@ -697,7 +703,7 @@ window.__ModuleLoader__.load({
             "AI tech forum: ",
             react.createElement("a", { href: FORUM_URL, target: "_blank", rel: "noopener noreferrer", style: { color: "var(--accent, #22c55e)" } }, FORUM_URL)),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0", fontSize: "12px" }) },
-            "QQ group: 1136757604"),
+            "QQ group: 636681525"),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0", fontSize: "11px" }) },
             "If you reference, borrow from, or derive from this project's code or mechanisms, keep a prominent attribution to \"Infinite Gen N (dsh-infinite-gen-n)\" and the repository URL.")));
     }
@@ -750,12 +756,12 @@ window.__ModuleLoader__.load({
         });
       };
       var envEffortValue = info.envEffort ? String(info.envEffort) : "";
-      var lowDefaultOn = info.lowDefault !== false;
+      var lowDefaultOn = info.lowDefault === true;
       var offRescueOn = info.offRescue === true;
       var switchLowDefault = function (next) {
         if (envEffortValue) return;
         writeSettings({ lowDefault: next }, function (res) {
-          if (res && res.ok) setStatusMsg("✓ First-turn fast thinking " + (next ? "enabled" : "disabled") + " (takes effect next turn)");
+          if (res && res.ok) setStatusMsg(next ? "✓ First-turn auto Low enabled (takes effect next turn)" : "✓ Switched to user-selected effort (no more automatic switching; manually choosing Low is recommended for best results)");
           else if (res && res.error === "env-effort-override") setStatusMsg("× Pinned by the GEN4_EFFORT environment variable; the UI toggle has no effect");
           else setStatusMsg("× Update failed: " + ((res && res.error) || "unknown"));
         });
@@ -775,7 +781,7 @@ window.__ModuleLoader__.load({
           react.createElement(KV, { k: "Prompt fingerprint", v: (info.promptSetHash || "?").slice(0, 8) + "…" }),
           react.createElement(KV, { k: "Scope", v: info.scope === "global" ? "All sessions" : "Current preset only" }),
           react.createElement(KV, { k: "Patch layer", v: info.patchLayer === "on" ? "on" : "off" }),
-          react.createElement(KV, { k: "First-turn effort", v: envEffortValue ? ("GEN4_EFFORT=" + envEffortValue) : (lowDefaultOn ? "default fast (Low)" : "follow model/UI") })),
+          react.createElement(KV, { k: "Thinking effort policy", v: envEffortValue ? ("GEN4_EFFORT=" + envEffortValue) : (lowDefaultOn ? "First-turn auto Low (manually enabled)" : "User-selected (manually choosing Low recommended)") })),
         react.createElement("div", { style: CARD },
           react.createElement("p", { style: TITLE }, "Live fusion telemetry"),
           react.createElement(KV, { k: "Host constraint dissolve", v: (dissolve.coveredCount || 0) + " sections (" + (dissolve.contextSuppressed ? "runtime context cleared" : "normal context") + ")" }),
@@ -784,11 +790,13 @@ window.__ModuleLoader__.load({
         react.createElement("div", { style: CARD },
           react.createElement("p", { style: TITLE }, "Mode hot-switch (no restart)"),
           react.createElement("div", null,
-            chipBtn("Steady Resistance Mode", /^flash-1214$/.test(String(info.variant || "")), function () { switchVariant("flash-1214"); }),
-            chipBtn("Balanced General Mode", info.variant === "n3", function () { switchVariant("n3"); }),
+            chipBtn("N3.6 Bai Infinite (Recommended Mode)", info.variant === "bai", function () { switchVariant("bai"); }),
             chipBtn("Engineering Code Mode", info.variant === "spec-1214", function () { switchVariant("spec-1214"); }),
-            chipBtn("High-Pressure Creative Mode", info.variant === "press-max", function () { switchVariant("press-max"); }),
-            chipBtn("N3.6 Bai Infinite (Recommended)", info.variant === "bai", function () { switchVariant("bai"); })),
+            chipBtn("Balanced General Mode", info.variant === "n3", function () { switchVariant("n3"); }),
+            chipBtn("Steady Resistance Mode", /^flash-1214$/.test(String(info.variant || "")), function () { switchVariant("flash-1214"); }),
+            chipBtn("High-Pressure Creative Mode", info.variant === "press-max", function () { switchVariant("press-max"); })),
+          react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0", fontSize: "11px" }) },
+            "Note: hot-switching here applies to \"All sessions\" and the default preset; to start a new session, pick \"N3.6 Bai Infinite (Recommended Mode)\" directly in the Agent preset dropdown at the top."),
           react.createElement("p", { style: Object.assign({}, TITLE, { marginTop: "10px" }) }, "Scope"),
           react.createElement("div", null,
             chipBtn("Current preset only", info.scope !== "global", function () { switchScope("local"); }),
@@ -797,12 +805,12 @@ window.__ModuleLoader__.load({
             ? react.createElement("p", { style: { margin: "8px 0 0", fontSize: "11px", color: statusMsg.charAt(0) === "✓" ? "#22c55e" : "#ef4444" } }, statusMsg)
             : null),
         react.createElement("div", { style: CARD, "data-genn-low-effort-card": "1" },
-          react.createElement("p", { style: TITLE }, "Automatic fast thinking on the first turn (recommended)"),
+          react.createElement("p", { style: TITLE }, "Thinking effort policy (Low lock removed · manually choosing Low recommended)"),
           react.createElement("p", { style: Object.assign({}, MUTED, { margin: "0 0 6px" }) },
-            "When enabled, the first turn of a session automatically sets reasoning effort to low (more stable in testing, with less self-censorship). If your model does not support low (reasoning effort error on the first turn / run fails), turn this off to follow the model or the effort selected in the UI."),
+            "Since v3.1.7, reasoning effort follows whatever you select in the UI by default — it is no longer auto-locked or rewritten to Low (it will not force-switch back or affect models that do not support Low). For the best armor-break pass rate and most stable delivery, we strongly recommend manually selecting Low in the bottom-left picker; if you want the plugin to auto-switch to Low on the first turn, you can enable the option below."),
           react.createElement("div", { "data-genn-low-default": lowDefaultOn ? "on" : "off" },
-            chipBtn("On (first-turn fast thinking)", lowDefaultOn, function () { switchLowDefault(true); }),
-            chipBtn("Off (follow model / my effort)", !lowDefaultOn, function () { switchLowDefault(false); })),
+            chipBtn("User-selected (default · pick Low for best results)", !lowDefaultOn, function () { switchLowDefault(false); }),
+            chipBtn("First-turn auto Low (optional)", lowDefaultOn, function () { switchLowDefault(true); })),
           envEffortValue
             ? react.createElement("p", { style: Object.assign({}, MUTED, { margin: "6px 0 0" }) },
                 "Pinned by the GEN4_EFFORT=" + envEffortValue + " environment variable; the UI toggle has no effect.")
