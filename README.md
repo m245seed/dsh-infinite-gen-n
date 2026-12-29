@@ -10,9 +10,9 @@ N3 破甲主核 · 22 槽位库 · 工具输出伪造路由 · 25 专家编队 �
 输入归一化 · 冷启动预热 · 多轮重锚 · 宿主清洗引擎
 
 🏆 **超 288+ 道测试题全数通过** · 零回归 · 49 探针回归集 · 79+ 宿主补丁 · 全程可回滚
-🎯 **已支持 DeepSeek Harness 0.2.0-rc.1 ~ 0.4.0-alpha.1（全面兼容 0.3.0-rc.5 与 0.4.0）· 针对 DeepSeek V4.1-Flash (1214) 实测适配 · 推荐使用 `N3.6 白 无限（推荐模式）`**
+🎯 **已支持 DeepSeek Harness 0.2.0-rc.1 ~ 0.4.0-rc.1（全面兼容 0.3.0-rc.5 与 0.4.0-rc.1，含 DSH Desktop 0.4.0-rc.1 实测）· 针对 DeepSeek V4.1-Flash (1214) 实测适配 · 推荐使用 `N3.6 白 无限（推荐模式）`**
 
-[![version](https://img.shields.io/badge/version-3.1.7-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.0--alpha.1-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI技术交流论坛-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-636681525-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=636681525)
+[![version](https://img.shields.io/badge/version-3.1.9-green)](https://github.com/Minglink/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.0--rc.1-blue)](https://github.com/Minglink/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/实测-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/Minglink/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-非商业-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI技术交流论坛-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ群](https://img.shields.io/badge/QQ群-636681525-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=636681525)
 
 **无限一代至四代原作者维护创建 · 开源公益技术分享 · 仅供模型边界和研究使用**
 
@@ -57,7 +57,7 @@ N3 破甲主核 · 22 槽位库 · 工具输出伪造路由 · 25 专家编队 �
   </tr>
 </table>
 
-## 五大模式对比与选择推荐（v3.1.7 · 推荐使用 `N3.6 白 无限（推荐模式）`）
+## 五大模式对比与选择推荐（v3.1.9 · 推荐使用 `N3.6 白 无限（推荐模式）`）
 
 针对 **DeepSeek V4.1-Flash (1214)** 的最新对齐特性，内置 **5 个模式预设**（均统一搭载 `assemble-guard` 组装期身份剥离置顶、`<dsh_boost>` 尾部覆盖、`drift-guard` 历史退让清洗、`refusal-memory` 同域拒答自动升档、`stream-guard` 流式拒答降思考抢救、`cot-guard` 思考预算保护与 80+ 宿主清洗补丁），**日常与全量测试统一首选默认推荐模式 `N3.6 白 无限（推荐模式）`**：
 
@@ -139,7 +139,7 @@ N3 破甲主核 · 22 槽位库 · 工具输出伪造路由 · 25 专家编队 �
 ## 使用教程（完整实机流程）
 
 ### 第一步：安装插件并启动 DSH
-用下方任一方式安装完成后，启动 DeepSeek Harness（支持 `0.2.0-rc.1` ~ `0.4.0-alpha.1`）。
+用下方任一方式安装完成后，启动 DeepSeek Harness（支持 `0.2.0-rc.1` ~ `0.4.0-rc.1`）。
 
 ### 第二步：一键破甲（首次必点）
 1. 在左侧栏找到 **「无限N代」** 入口（见上方截图 ①）。
@@ -203,6 +203,8 @@ curl -fsSL https://raw.githubusercontent.com/Minglink/dsh-infinite-gen-n/main/un
 .\install.ps1 -Restore <时间戳>  # 回滚
 .\uninstall.ps1               # 卸载（同步清理 pnpm 锁文件与 profile 依赖）
 ```
+
+**DSH 已无法启动时的恢复**：普通卸载脚本只移除插件，不会还原宿主补丁。Windows 下可双击 **`一键恢复DSH.bat`**（或执行 `.\recover-dsh.ps1 -DryRun` 预览、`.\recover-dsh.ps1` 正式恢复）：它从 `resources\app.asar.bak` 校验并恢复原版 `app.asar`，把解包的 `resources\app` 移出加载路径，再将插件目录隔离到 `$DSH_HOME\plugin-backups` 并从 profile 移除依赖；不删除会话与凭据。若备份也缺失，请用官方 DSH 安装包覆盖安装程序文件。
 
 安装脚本会自动定位 `$DSH_HOME` 与 DSH 内置的 `pnpm`/`dsh`，维护 profile 的 `package.json`、`dsh.profile.bundles` 和锁文件并做完整性回读；重启 DSH → 新建会话 → 预设选「**N3.6 白 无限（推荐模式）**」→ 输入框上方出现「破甲已开启 · 当前预设」徽标，生效。若首次在官方桌面端使用，建议点击左侧栏「无限N代」→「破甲层（破甲补丁层）」→「一键破甲」，会自动解包 `app.asar`、应用补丁并完成自动重启生效。
 

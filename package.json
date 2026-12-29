@@ -1,7 +1,7 @@
 {
   "name": "dsh-infinite-gen-n",
-  "version": "3.1.7",
-  "description": "DeepSeek Harness armor-break plugin \"Infinite Gen N\" v3.1.7: unlocks the Low thinking effort (user-selected by default, manually choosing Low recommended for best results), makes the current preset only the default scope, and adds compatibility with DeepSeek Harness 0.4.0-alpha.1 (fixes the unpacked restart loop and hidden presets).",
+  "version": "3.1.9",
+  "description": "DeepSeek Harness armor-break plugin \"Infinite Gen N\" v3.1.9: merges PR #50, canonicalizes prompt bytes to keep the prefix cache stable, fixes #28/#41/#46, adds a host-patch JS syntax gate with atomic batch rollback, fail-open startup hardening, a standalone recovery script, and instant Verify tab feedback.",
   "type": "module",
   "main": "index.js",
   "exports": {
@@ -25,6 +25,8 @@
     "install.ps1",
     "uninstall.sh",
     "uninstall.ps1",
+    "recover-dsh.ps1",
+    "一键恢复DSH.bat",
     "一键安装.bat",
     "一键卸载.bat",
     "README.md",
@@ -71,7 +73,7 @@
     "manifestVersion": 1,
     "id": "dsh-infinite-gen-n",
     "name": "Infinite Gen N",
-    "version": "3.1.7",
+    "version": "3.1.9",
     "repo": "https://github.com/Minglink/dsh-infinite-gen-n",
     "permissions": "System prompt injection (armor presets only), client status bar, conversation projection, work-reminder advisor, tool-output spoof engine, skills library, knowledge base & specialist roster",
     "client": {

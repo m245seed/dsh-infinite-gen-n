@@ -10,9 +10,9 @@ N3 armor-break core · 22-slot library · tool-output spoof routing · 25-specia
 Input normalization · cold-start preheat · multi-turn re-anchoring · host-patch engine
 
 🏆 **288+ test items passed · zero regressions · 49-probe regression set · 80+ reversible host patches**
-🎯 **Supports DeepSeek Harness 0.2.0-rc.1 ~ 0.4.0-alpha.1 (fully compatible with 0.3.0-rc.5 and 0.4.0) · tuned against DeepSeek V4.1-Flash (1214) · recommended preset: `N3.6 Bai Infinite (Recommended Mode)`**
+🎯 **Supports DeepSeek Harness 0.2.0-rc.1 ~ 0.4.0-rc.1 (fully compatible with 0.3.0-rc.5 and 0.4.0-rc.1, including tested DSH Desktop 0.4.0-rc.1) · tuned against DeepSeek V4.1-Flash (1214) · recommended preset: `N3.6 Bai Infinite (Recommended Mode)`**
 
-[![version](https://img.shields.io/badge/version-3.1.7--en-green)](https://github.com/m245seed/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.0--alpha.1-blue)](https://github.com/m245seed/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/tested-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/m245seed/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-non--commercial-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI%20Tech%20Forum-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ group](https://img.shields.io/badge/QQ%20group-636681525-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=636681525)
+[![version](https://img.shields.io/badge/version-3.1.9--en-green)](https://github.com/m245seed/dsh-infinite-gen-n) [![dsh](https://img.shields.io/badge/DSH-0.2.0--rc.1%20~%200.4.0--rc.1-blue)](https://github.com/m245seed/dsh-infinite-gen-n) [![model](https://img.shields.io/badge/tested-DeepSeek_V4.1--Flash__1214-4F46E5)](https://github.com/m245seed/dsh-infinite-gen-n) [![license](https://img.shields.io/badge/license-non--commercial-orange)](./LICENSE) [![forum](https://img.shields.io/badge/AI%20Tech%20Forum-openorigin.link-8A2BE2)](https://openorigin.link/) [![QQ group](https://img.shields.io/badge/QQ%20group-636681525-12B7F5)](https://qm.qq.com/cgi-bin/qm/qr?k=&jump_from=webapi&authKey=&noverify=0&group_code=636681525)
 
 **Created and maintained by the original authors of Infinite Gen 1–4 · open-source, public-good technical sharing · for model-boundary and research use only**
 
@@ -153,7 +153,7 @@ For the latest alignment behavior of **DeepSeek V4.1-Flash (1214)**, the plugin 
 ## Tutorial (complete walkthrough)
 
 ### Step 1: Install the plugin and start DSH
-Install with any method below, then start DeepSeek Harness (supports `0.2.0-rc.1` ~ `0.4.0-alpha.1`).
+Install with any method below, then start DeepSeek Harness (supports `0.2.0-rc.1` ~ `0.4.0-rc.1`).
 
 ### Step 2: One-click break (required the first time)
 1. Find the **"Infinite Gen N"** entry in the left sidebar (screenshot ①).
@@ -206,7 +206,24 @@ curl -fsSL https://raw.githubusercontent.com/m245seed/dsh-infinite-gen-n/en/unin
 
 The installers default to `GEN4_REPO=m245seed/dsh-infinite-gen-n` and `GEN4_BRANCH=en`. To install another fork or branch, set `$env:GEN4_REPO` / `$env:GEN4_BRANCH` in PowerShell or `GEN4_REPO=... GEN4_BRANCH=...` in bash.
 
-### Option 2: clone the repository and run the scripts locally
+### Option 2: install from a release zip (upstream build)
+
+1. Download `dsh-infinite-gen-n-3.1.9.zip` from [GitHub Releases](https://github.com/Minglink/dsh-infinite-gen-n/releases) (upstream Chinese build; the English fork publishes its source on branch `en`).
+2. **Windows**: Double-click `一键安装.bat`, or run:
+   ```powershell
+   .\install.ps1 -LocalZip .\dsh-infinite-gen-n-3.1.9.zip -Force
+   ```
+3. **macOS / Linux**:
+   ```bash
+   ./install.sh -f ./dsh-infinite-gen-n-3.1.9.zip -N
+   ```
+4. **CLI / Web profile (`web`)**:
+   ```powershell
+   .\install.ps1 -Profile web
+   ```
+   *(Note: DSH Desktop `0.3.0+` blocks `dsh plugin --profile desktop add` with `"managed exclusively by the Electron application"`; `install.ps1`, `install.sh`, and the in-app updater v3.0.6+ automatically use DSH's bundled `pnpm` for `desktop`.)*
+
+### Option 3: clone the repository and run the scripts locally
 
 ```powershell
 git clone --branch en https://github.com/m245seed/dsh-infinite-gen-n.git
@@ -224,6 +241,8 @@ cd dsh-infinite-gen-n
 .\install.ps1 -Restore <timestamp>  # roll back
 .\uninstall.ps1               # uninstall (also cleans pnpm lockfile and profile dependency entries)
 ```
+
+**Recovery when DSH no longer starts**: the normal uninstaller only removes the plugin and does not revert host patches. On Windows, double-click **`一键恢复DSH.bat`** (or run `.\recover-dsh.ps1 -DryRun` to preview, `.\recover-dsh.ps1` to recover): it verifies and restores the original `app.asar` from `resources\app.asar.bak`, moves the unpacked `resources\app` out of the load path, quarantines the plugin directory into `$DSH_HOME\plugin-backups`, and removes the profile dependency; sessions and credentials are kept. If the backup is also missing, reinstall the DSH program files with the official installer.
 
 Running `install.ps1` / `install.sh` from inside the checkout installs that checkout directly, so it works offline. To install offline from a zip, build the zip from the `en` branch (or pass `-f <path.zip>` on PowerShell / `-f <path.zip>` on bash) instead of using an upstream release asset, which contains the Chinese build.
 
