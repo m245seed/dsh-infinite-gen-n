@@ -1545,7 +1545,7 @@ function declareArmorPreset(ctx) {
         return false;
       }
       try {
-        const relPrimary = await registry.register({ ...ARMOR_PRESET, plugins: ROWS });
+        const relPrimary = await registry.register({ ...ARMOR_PRESET, plugins: rowsForVariant("flash-1214") });
         const extraRels = [];
         for (const item of EXTRA_ARMOR_PRESETS) {
           try {
